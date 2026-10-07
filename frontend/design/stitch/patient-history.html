@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Visit History — MediQueue Design Export</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .tnum { font-feature-settings: 'tnum' 1, 'cv05' 1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
+  <div class="max-w-5xl mx-auto py-12 px-6">
+    <h1 class="text-2xl font-bold text-slate-900 mb-2">Visit History & Clinical Records</h1>
+    <p class="text-sm text-slate-500 mb-8">Patient: Ravi Kumar (HSP-2025-000123)</p>
+
+    <div class="relative border-l-2 border-slate-200 ml-4 space-y-8">
+      <div class="relative pl-6">
+        <div class="absolute -left-2 top-1.5 w-3.5 h-3.5 rounded-full bg-blue-600 border-2 border-white"></div>
+        <div class="p-6 bg-white border border-slate-200 rounded-xl shadow-sm">
+          <div class="flex justify-between items-start mb-2">
+            <h3 class="font-bold text-slate-900">Cardiology — Dr. Sharma</h3>
+            <span class="text-xs text-slate-500 tnum">Jan 12, 2025 • 10:45 AM</span>
+          </div>
+          <p class="text-sm text-slate-700 mb-3"><span class="font-semibold">Diagnosis:</span> Stage 1 Essential Hypertension with mild tachycardia.</p>
+          <div class="p-3 bg-slate-50 rounded-lg text-xs space-y-1">
+            <p><span class="font-semibold">Prescription:</span> Amlodipine 5mg (1-0-0) x 30 days, Metoprolol 25mg (0-0-1) x 30 days</p>
+            <p><span class="font-semibold">Advice:</span> Reduce sodium intake, monitor BP daily at 9 AM.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative pl-6">
+        <div class="absolute -left-2 top-1.5 w-3.5 h-3.5 rounded-full bg-slate-400 border-2 border-white"></div>
+        <div class="p-6 bg-white border border-slate-200 rounded-xl shadow-sm">
+          <div class="flex justify-between items-start mb-2">
+            <h3 class="font-bold text-slate-900">General Medicine — Dr. Gupta</h3>
+            <span class="text-xs text-slate-500 tnum">Nov 04, 2024 • 03:15 PM</span>
+          </div>
+          <p class="text-sm text-slate-700 mb-3"><span class="font-semibold">Diagnosis:</span> Acute upper respiratory tract infection.</p>
+          <div class="p-3 bg-slate-50 rounded-lg text-xs space-y-1">
+            <p><span class="font-semibold">Prescription:</span> Amoxicillin 500mg (1-1-1) x 5 days, Paracetamol 650mg SOS</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body></html>

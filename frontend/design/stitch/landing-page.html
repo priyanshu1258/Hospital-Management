@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Landing Page — MediQueue Design Export</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .tnum { font-feature-settings: 'tnum' 1, 'cv05' 1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
+  <nav class="border-b border-slate-200 bg-white">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold">M</div>
+        <span class="text-xl font-bold tracking-tight text-slate-900">MediQueue</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="/login" class="text-sm font-medium text-slate-600 hover:text-slate-900">Sign In</a>
+        <a href="/register" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 shadow-sm">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-6 py-20">
+    <div class="text-center max-w-3xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold uppercase tracking-wider mb-6">
+        Intelligent Clinical Queue Management
+      </div>
+      <h1 class="text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+        Skip the wait. <br><span class="text-blue-600">Not the care.</span>
+      </h1>
+      <p class="mt-6 text-lg text-slate-600 leading-relaxed">
+        An algorithmic outpatient triage & queuing system that dynamically balances wait times, clinical urgency, and physician workload with complete EHR integration.
+      </p>
+      <div class="mt-8 flex justify-center gap-4">
+        <a href="/register" class="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 shadow-md">Patient Intake & Registration</a>
+        <a href="/login" class="px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-lg font-semibold hover:bg-slate-50">Staff & Clinician Portal</a>
+      </div>
+    </div>
+
+    <div class="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="p-8 bg-white border border-slate-200 rounded-xl shadow-sm">
+        <div class="w-12 h-12 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-600 font-bold mb-4">P0</div>
+        <h3 class="text-lg font-semibold text-slate-900">Fair Dynamic Scheduling</h3>
+        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Multi-factor scoring algorithm balances clinical triage level (P0–P3) with waiting time aging to prevent patient starvation.</p>
+      </div>
+      <div class="p-8 bg-white border border-slate-200 rounded-xl shadow-sm">
+        <div class="w-12 h-12 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 font-bold mb-4">ETA</div>
+        <h3 class="text-lg font-semibold text-slate-900">Real-Time Queue Telemetry</h3>
+        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Live token tracking, automated delay notifications, and continuous parallel queue estimations.</p>
+      </div>
+      <div class="p-8 bg-white border border-slate-200 rounded-xl shadow-sm">
+        <div class="w-12 h-12 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 font-bold mb-4">EHR</div>
+        <h3 class="text-lg font-semibold text-slate-900">Unified Longitudinal Chart</h3>
+        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Integrated past visit timeline, electronic prescriptions, lab reports, and audit trails for clinicians.</p>
+      </div>
+    </div>
+  </main>
+</body></html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Consultation Form — MediQueue Design Export</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .tnum { font-feature-settings: 'tnum' 1, 'cv05' 1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
+  <div class="min-h-screen bg-slate-50 p-6 flex gap-6">
+    <!-- Left: Encounter Form -->
+    <div class="flex-1 bg-white border border-slate-200 rounded-xl p-8 shadow-sm">
+      <div class="flex justify-between items-center mb-6 border-b border-slate-200 pb-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Consultation Encounter</h2>
+          <p class="text-xs text-slate-500">Patient: Ravi Kumar • Token: C-042</p>
+        </div>
+        <span class="px-2.5 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold">In Consult</span>
+      </div>
+
+      <form class="space-y-5">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700">Chief Complaint</label>
+          <textarea rows="2" class="mt-1 w-full p-3 border border-slate-200 rounded-lg text-sm" placeholder="e.g. Chest tightness on exertion since 3 days">Recurrent chest discomfort and mild dizziness during morning walks.</textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700">Clinical Observations & Vitals</label>
+          <textarea rows="2" class="mt-1 w-full p-3 border border-slate-200 rounded-lg text-sm" placeholder="BP, Pulse, Heart sounds">BP: 138/88 mmHg, HR: 82 bpm regular, S1/S2 heard, no murmurs.</textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700">Assessment & Diagnosis</label>
+          <input type="text" value="Stable Angina Pectoris (Class II)" class="mt-1 w-full p-2.5 border border-slate-200 rounded-lg text-sm">
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2">Prescription</label>
+          <div class="space-y-2">
+            <div class="grid grid-cols-4 gap-2 text-xs">
+              <input type="text" value="Aspirin 75mg" class="p-2 border rounded">
+              <input type="text" value="1-0-0" class="p-2 border rounded">
+              <input type="text" value="After food" class="p-2 border rounded">
+              <input type="text" value="30 days" class="p-2 border rounded">
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-xs">
+              <input type="text" value="Atorvastatin 20mg" class="p-2 border rounded">
+              <input type="text" value="0-0-1" class="p-2 border rounded">
+              <input type="text" value="Bedtime" class="p-2 border rounded">
+              <input type="text" value="30 days" class="p-2 border rounded">
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex justify-end gap-3">
+          <button type="button" class="px-4 py-2 border border-slate-200 text-slate-700 rounded-lg text-sm font-semibold hover:bg-slate-50">Hold Consult</button>
+          <button type="button" class="px-6 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 shadow-sm">Complete Consultation & Close Token</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Right: Sticky Context Panel -->
+    <div class="w-80 bg-white border border-slate-200 rounded-xl p-6 shadow-sm h-fit sticky top-6">
+      <h3 class="font-bold text-slate-900 mb-4 text-sm uppercase tracking-wider text-slate-500">Patient Chart Context</h3>
+      <div class="space-y-4 text-xs">
+        <div class="p-3 bg-red-50 border border-red-200 rounded-lg text-red-900">
+          <p class="font-bold">Allergies:</p>
+          <p>Penicillin (Severe anaphylactoid rash)</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-lg">
+          <p class="font-bold text-slate-900">Recent Lab Tests:</p>
+          <p class="text-slate-600 mt-1">Serum Creatinine: 1.0 mg/dL (Normal)</p>
+          <p class="text-slate-600">Total Cholesterol: 218 mg/dL (Elevated)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body></html>

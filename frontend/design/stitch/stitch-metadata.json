@@ -1,0 +1,379 @@
+{
+  "project": "projects/14475895491893845220",
+  "title": "MediQueue Clinical Design System",
+  "theme": {
+    "colorMode": "LIGHT",
+    "font": "INTER",
+    "roundness": "ROUND_EIGHT",
+    "customColor": "#2563eb",
+    "headlineFont": "INTER",
+    "bodyFont": "INTER",
+    "labelFont": "INTER",
+    "namedColors": {
+      "inverse_primary": "#b4c5ff",
+      "on_surface_variant": "#434655",
+      "on_secondary_fixed": "#0b1c30",
+      "inverse_on_surface": "#eff1f3",
+      "secondary_container": "#d0e1fb",
+      "tertiary_container": "#656d84",
+      "tertiary_fixed": "#dae2fd",
+      "primary_fixed_dim": "#b4c5ff",
+      "surface_container": "#eceef0",
+      "secondary_fixed_dim": "#b7c8e1",
+      "on_tertiary_fixed_variant": "#3f465c",
+      "on_error": "#ffffff",
+      "surface_bright": "#f7f9fb",
+      "on_tertiary": "#ffffff",
+      "on_secondary_container": "#54647a",
+      "primary_container": "#2563eb",
+      "surface_container_high": "#e6e8ea",
+      "on_primary_fixed_variant": "#003ea8",
+      "inverse_surface": "#2d3133",
+      "surface_tint": "#0053db",
+      "primary_fixed": "#dbe1ff",
+      "surface_variant": "#e0e3e5",
+      "on_secondary_fixed_variant": "#38485d",
+      "on_background": "#191c1e",
+      "secondary": "#505f76",
+      "secondary_fixed": "#d3e4fe",
+      "surface": "#f7f9fb",
+      "on_primary_fixed": "#00174b",
+      "outline_variant": "#c3c6d7",
+      "on_secondary": "#ffffff",
+      "on_surface": "#191c1e",
+      "surface_container_low": "#f2f4f6",
+      "on_tertiary_container": "#eef0ff",
+      "background": "#f7f9fb",
+      "surface_container_highest": "#e0e3e5",
+      "on_error_container": "#93000a",
+      "tertiary": "#4d556b",
+      "on_primary": "#ffffff",
+      "surface_container_lowest": "#ffffff",
+      "primary": "#004ac6",
+      "tertiary_fixed_dim": "#bec6e0",
+      "error": "#ba1a1a",
+      "surface_dim": "#d8dadc",
+      "on_tertiary_fixed": "#131b2e",
+      "outline": "#737686",
+      "error_container": "#ffdad6",
+      "on_primary_container": "#eeefff"
+    },
+    "designMd": "---\nname: Clinical Ops\ncolors:\n  surface: '#f7f9fb'\n  surface-dim: '#d8dadc'\n  surface-bright: '#f7f9fb'\n  surface-container-lowest: '#ffffff'\n  surface-container-low: '#f2f4f6'\n  surface-container: '#eceef0'\n  surface-container-high: '#e6e8ea'\n  surface-container-highest: '#e0e3e5'\n  on-surface: '#191c1e'\n  on-surface-variant: '#434655'\n  inverse-surface: '#2d3133'\n  inverse-on-surface: '#eff1f3'\n  outline: '#737686'\n  outline-variant: '#c3c6d7'\n  surface-tint: '#0053db'\n  primary: '#004ac6'\n  on-primary: '#ffffff'\n  primary-container: '#2563eb'\n  on-primary-container: '#eeefff'\n  inverse-primary: '#b4c5ff'\n  secondary: '#505f76'\n  on-secondary: '#ffffff'\n  secondary-container: '#d0e1fb'\n  on-secondary-container: '#54647a'\n  tertiary: '#4d556b'\n  on-tertiary: '#ffffff'\n  tertiary-container: '#656d84'\n  on-tertiary-container: '#eef0ff'\n  error: '#ba1a1a'\n  on-error: '#ffffff'\n  error-container: '#ffdad6'\n  on-error-container: '#93000a'\n  primary-fixed: '#dbe1ff'\n  primary-fixed-dim: '#b4c5ff'\n  on-primary-fixed: '#00174b'\n  on-primary-fixed-variant: '#003ea8'\n  secondary-fixed: '#d3e4fe'\n  secondary-fixed-dim: '#b7c8e1'\n  on-secondary-fixed: '#0b1c30'\n  on-secondary-fixed-variant: '#38485d'\n  tertiary-fixed: '#dae2fd'\n  tertiary-fixed-dim: '#bec6e0'\n  on-tertiary-fixed: '#131b2e'\n  on-tertiary-fixed-variant: '#3f465c'\n  background: '#f7f9fb'\n  on-background: '#191c1e'\n  surface-variant: '#e0e3e5'\ntypography:\n  display-lg:\n    fontFamily: Inter\n    fontSize: 32px\n    fontWeight: '700'\n    lineHeight: 40px\n    letterSpacing: -0.025em\n  display-lg-mobile:\n    fontFamily: Inter\n    fontSize: 26px\n    fontWeight: '700'\n    lineHeight: 34px\n    letterSpacing: -0.02em\n  headline-lg:\n    fontFamily: Inter\n    fontSize: 24px\n    fontWeight: '600'\n    lineHeight: 32px\n    letterSpacing: -0.02em\n  headline-md:\n    fontFamily: Inter\n    fontSize: 20px\n    fontWeight: '600'\n    lineHeight: 28px\n    letterSpacing: -0.015em\n  headline-sm:\n    fontFamily: Inter\n    fontSize: 16px\n    fontWeight: '600'\n    lineHeight: 24px\n    letterSpacing: -0.01em\n  body-lg:\n    fontFamily: Inter\n    fontSize: 16px\n    fontWeight: '400'\n    lineHeight: 24px\n    letterSpacing: -0.005em\n  body-md:\n    fontFamily: Inter\n    fontSize: 14px\n    fontWeight: '400'\n    lineHeight: 20px\n    letterSpacing: 0em\n  body-sm:\n    fontFamily: Inter\n    fontSize: 12px\n    fontWeight: '400'\n    lineHeight: 16px\n    letterSpacing: 0em\n  label-md:\n    fontFamily: Inter\n    fontSize: 13px\n    fontWeight: '500'\n    lineHeight: 18px\n    letterSpacing: 0.005em\n  label-sm:\n    fontFamily: Inter\n    fontSize: 11px\n    fontWeight: '600'\n    lineHeight: 14px\n    letterSpacing: 0.03em\n  data-metric:\n    fontFamily: Inter\n    fontSize: 28px\n    fontWeight: '700'\n    lineHeight: 32px\n    letterSpacing: -0.02em\n  data-tabular:\n    fontFamily: Inter\n    fontSize: 13px\n    fontWeight: '500'\n    lineHeight: 18px\n    letterSpacing: 0em\nrounded:\n  sm: 0.25rem\n  DEFAULT: 0.5rem\n  md: 0.75rem\n  lg: 1rem\n  xl: 1.5rem\n  full: 9999px\nspacing:\n  gutter: 1rem\n  gutter-mobile: 0.75rem\n  margin: 1.5rem\n  margin-mobile: 1rem\n  space-xs: 0.25rem\n  space-sm: 0.5rem\n  space-md: 0.75rem\n  space-lg: 1rem\n  space-xl: 1.5rem\n---\n\n## Brand & Style\nThe design system delivers high-density, mission-critical clarity for clinical workflows, triage management, and real-time hospital queues. Bridging the operational velocity of modern engineering issue-trackers with the compliance and diagnostic rigor of hospital information systems, the visual language balances calm authority with instantaneous legibility.\n\nThe style is modern clinical: structurally disciplined, flat-forward with restrained micro-depth, and strictly utilitarian. Information takes precedence over decorative styling. Visual noise is minimized to reduce cognitive load under high-stress conditions. Triage status, physiological alerts, and waiting metrics demand immediate pattern recognition through systematic color-coding, high-contrast borders, and strict typographic hierarchy.\n\n## Colors\nThe palette utilizes semantic signaling to encode priority, triage tiering, and operational states across all displays. \n\n- **Primary (`#2563EB`)**: Action-driving interactive states, active queue selection, focused borders, and P2 Routine care flows.\n- **Secondary (`#64748B`)**: Supporting structural elements, inactive tabs, secondary metadata, and P3 Low Priority classification.\n- **Tertiary (`#0F172A`)**: High-contrast text, active icons, and primary UI headings to satisfy WCAG AAA legibility.\n- **Neutral (`#F8FAFC`)**: Base clinical workstation background, providing a sterile, glare-reducing canvas.\n\n### Status & Priority Tiers\nStatus values map directly to clinical urgency:\n- **P0 Emergency / Danger (`#DC2626`)**: Critical condition, immediate bed allocation, and vital alerts. Background wash: `#FEF2F2`, border: `#FCA5A5`.\n- **P1 Urgent / Warning (`#F59E0B`)**: Fast-track triage, approaching SLA breach, and required clinician review. Background wash: `#FFFBEB`, border: `#FCD34D`.\n- **Available / Success (`#16A34A`)**: Cleared bed status, completed intake, and normal ranges. Background wash: `#F0FDF4`, border: `#86EFAC`.\n- **Borders & Dividers**: Fixed at Slate-200 (`#E2E8F0`) for all resting structural containment.\n\n## Typography\nType hierarchy is built on a single, highly legible neo-grotesque family (`Inter`), ensuring visual stability across high-density layouts.\n\n- **Tabular Figures**: All tokens representing time, timestamps, bed counts, physiological measurements, wait counters, and queue identifiers (`#A-102`) must strictly enforce `font-feature-settings: \"tnum\" 1, \"cv05\" 1`. This prevents horizontal jitter during live telemetry updates.\n- **Tracking Philosophy**: Headlines utilize tight negative tracking (`-0.025em` to `-0.015em`) to retain visual compactness and maintain an engineered feel. Labels and badges use positive tracking (`+0.03em`) combined with uppercase formatting for immediate legibility at small sizes.\n- **Hierarchy Enforcement**: Maximum 3 font weights per view (Regular 400 for prose/values, Medium 500 for navigation/labels, Semibold/Bold 600–700 for headings, alerts, and vital KPIs).\n\n## Layout & Spacing\nThe layout relies on a strict 8px base rhythm (with a 4px half-step for micro-alignments, badge insets, and compact table cells). \n\n- **Grid Architecture**: \n  - **Workstation / Large Desktop (≥1440px)**: 12-column layout, `margin: 1.5rem`, `gutter: 1rem`. Accommodates side-by-side triage streams, patient records, and real-time floor maps.\n  - **Tablet / COW (Computer on Wheels) (768px – 1439px)**: 8-column layout, collapsing peripheral panels into slide-over drawers while keeping the queue visible.\n  - **Mobile / Handheld Triage (<768px)**: 4-column layout, `margin: 1rem`, `gutter: 0.75rem`. Full-width modular cards replace dense multi-column tables.\n- **Touch & Accessibility Boundaries**: While compact information density is maintained, interactive hit boxes (queue filters, triage callouts, stepper buttons) must never fall below 44px × 44px to accommodate gloved interaction and rapid tablet inputs.\n\n## Elevation & Depth\nDepth is produced through clean structural containment rather than dramatic illumination. The UI relies primarily on surface layering paired with crisp 1px borders, reinforced by subtle ambient drop shadows.\n\n- **Level 0 (Canvas Base)**: `#F8FAFC` (Slate-50). Clean surface for primary view staging.\n- **Level 1 (Card & Module Resting)**: `#FFFFFF` (Pure White). Encased in a `1px solid #E2E8F0` border. Shadow: `0px 1px 2px rgba(15, 23, 42, 0.04), 0px 1px 3px rgba(15, 23, 42, 0.02)`.\n- **Level 2 (Hover, Active Rows & Floating Controls)**: `#FFFFFF`. Shadow: `0px 4px 6px -1px rgba(15, 23, 42, 0.06), 0px 2px 4px -2px rgba(15, 23, 42, 0.04)`. Border shifts to `#CBD5E1`.\n- **Level 3 (Modals, Overlays, Context Drawers)**: `#FFFFFF`. Shadow: `0px 10px 15px -3px rgba(15, 23, 42, 0.08), 0px 4px 6px -4px rgba(15, 23, 42, 0.03)`. Accompanied by a 20% opacity neutral backdrop overlay (`#0F172A33`).\n- **Focus Elevation**: Interactive elements do not change physical z-axis position on focus; instead, they receive a high-visibility accessibility ring: `0 0 0 2px #FFFFFF, 0 0 0 4px #2563EB`.\n\n## Shapes\nThe design language uses roundedness level `2` across standard interactive components, delivering a clean balance of clinical precision and modern ergonomics.\n\n- **Cards & Data Modules**: Fixed at `12px` (`0.75rem`), balancing structure with a softer perimeter that prevents eye fatigue in multi-card dashboard arrays.\n- **Buttons, Form Inputs & Select Menus**: Uniform `8px` (`0.5rem`) corner radius.\n- **Pills, Triage Tags & Status Badges**: Fully rounded circular caps (`9999px`) to immediately distinguish categorical meta-tags from actionable buttons and structured inputs.\n- **Table Outlines**: Outer containers carry `12px` border radius with clipped interior borders to prevent raw corners.\n\n## Components\n\n### Buttons\n- **Primary**: Solid `#2563EB` fill, `#FFFFFF` text, `8px` radius. In hover: `#1D4ED8`. Active: `#1E40AF`.\n- **Secondary / Outline**: `#FFFFFF` surface, `1px solid #E2E8F0` border, `#0F172A` text. Hover: `#F1F5F9` background, `#CBD5E1` border.\n- **Critical Action (Triage Override, Code Trigger)**: Solid `#DC2626` fill, `#FFFFFF` text. Focus ring: `#DC2626`.\n- **Sizing**: Compact (32px height, 12px horizontal pad), Default (40px height, 16px horizontal pad), Touch/Mobile (44px height min).\n\n### Semantic Status Pills & Badges\n- **Height**: Fixed 22px height, `9999px` border-radius, font-size `11px`, font-weight `600`, letter-spacing `0.03em`, uppercase.\n- **Variants**:\n  - *Emergency (P0)*: Background `#FEF2F2`, border `1px solid #FCA5A5`, text `#DC2626`. Includes a pulsing 6px circular indicator dot.\n  - *Urgent (P1)*: Background `#FFFBEB`, border `1px solid #FCD34D`, text `#B45309`.\n  - *Routine (P2)*: Background `#EFF6FF`, border `1px solid #BFDBFE`, text `#1D4ED8`.\n  - *Low Priority (P3)*: Background `#F1F5F9`, border `1px solid #CBD5E1`, text `#475569`.\n  - *Completed / Available*: Background `#F0FDF4`, border `1px solid #86EFAC`, text `#15803D`.\n\n### Queue Tables & Data Rows\n- Alternate rows default to `#FFFFFF` and `#F8FAFC`.\n- Cells are bounded by a bottom `1px solid #E2E8F0`.\n- Cells containing wait durations, times, or patient counts enforce tabular numerals with secondary styling (`#64748B`).\n- Hover state on interactive patient rows triggers a subtle highlight (`#F1F5F9`) and transforms patient ID into active primary blue.\n\n### KPI Metric Cards\n- Background `#FFFFFF`, `12px` corner radius, `1px solid #E2E8F0` outline, inner padding `1.25rem`.\n- Structure: Micro-label in uppercase `#64748B` at top; large data-metric value (`28px`, bold, tabular numbers) in center; semantic differential badge (e.g., `+4m vs target`) at bottom.\n\n### Inputs & Form Controls\n- **Text Inputs**: `40px` default height, `#FFFFFF` background, `1px solid #E2E8F0` border, `8px` border-radius. In focus: border shifts to `#2563EB` with a `3px` outer halo of `rgba(37, 99, 235, 0.15)`.\n- **Checkboxes & Radios**: `18px × 18px`, `4px` radius for checkbox, circular for radio. Border `1.5px solid #94A3B8`. Active state uses solid `#2563EB` with white iconography.",
+    "colorVariant": "FIDELITY",
+    "overridePrimaryColor": "#2563eb",
+    "overrideSecondaryColor": "#64748b",
+    "overrideTertiaryColor": "#0f172a",
+    "overrideNeutralColor": "#f8fafc",
+    "spacingScale": 2,
+    "typography": {
+      "label-sm": {
+        "fontFamily": "Inter",
+        "fontSize": "11px",
+        "fontWeight": "600",
+        "lineHeight": "14px",
+        "letterSpacing": "0.03em"
+      },
+      "headline-lg": {
+        "fontFamily": "Inter",
+        "fontSize": "24px",
+        "fontWeight": "600",
+        "lineHeight": "32px",
+        "letterSpacing": "-0.02em"
+      },
+      "label-md": {
+        "fontFamily": "Inter",
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "lineHeight": "18px",
+        "letterSpacing": "0.005em"
+      },
+      "body-sm": {
+        "fontFamily": "Inter",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "16px",
+        "letterSpacing": "0em"
+      },
+      "data-metric": {
+        "fontFamily": "Inter",
+        "fontSize": "28px",
+        "fontWeight": "700",
+        "lineHeight": "32px",
+        "letterSpacing": "-0.02em"
+      },
+      "display-lg": {
+        "fontFamily": "Inter",
+        "fontSize": "32px",
+        "fontWeight": "700",
+        "lineHeight": "40px",
+        "letterSpacing": "-0.025em"
+      },
+      "headline-sm": {
+        "fontFamily": "Inter",
+        "fontSize": "16px",
+        "fontWeight": "600",
+        "lineHeight": "24px",
+        "letterSpacing": "-0.01em"
+      },
+      "body-md": {
+        "fontFamily": "Inter",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px",
+        "letterSpacing": "0em"
+      },
+      "body-lg": {
+        "fontFamily": "Inter",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "letterSpacing": "-0.005em"
+      },
+      "data-tabular": {
+        "fontFamily": "Inter",
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "lineHeight": "18px",
+        "letterSpacing": "0em"
+      },
+      "display-lg-mobile": {
+        "fontFamily": "Inter",
+        "fontSize": "26px",
+        "fontWeight": "700",
+        "lineHeight": "34px",
+        "letterSpacing": "-0.02em"
+      },
+      "headline-md": {
+        "fontFamily": "Inter",
+        "fontSize": "20px",
+        "fontWeight": "600",
+        "lineHeight": "28px",
+        "letterSpacing": "-0.015em"
+      }
+    },
+    "spacing": {
+      "margin-mobile": "1rem",
+      "margin": "1.5rem",
+      "space-xs": "0.25rem",
+      "gutter-mobile": "0.75rem",
+      "space-lg": "1rem",
+      "gutter": "1rem",
+      "space-md": "0.75rem",
+      "space-xl": "1.5rem",
+      "space-sm": "0.5rem"
+    },
+    "headlineFontFamily": "Inter",
+    "bodyFontFamily": "Inter",
+    "labelFontFamily": "Inter"
+  },
+  "screens": [
+    {
+      "name": "projects/14475895491893845220/screens/1ea6b70f50cf450ba88cb0fcace4f6ca",
+      "title": "MediQueue — Admin Analytics & Algorithm Comparison",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/1ea6b70f50cf450ba88cb0fcace4f6ca/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1V_n6H4BsF1l06t92xk2jz1yO5HBv355EdyDImLwCk9p4f7309c7TMsbYTO_lROctELXlL2QPRxrLFZIx54P2PIKndhjiHFKzQZITUAqQ4DMFUegucLxwpuMmMaj1vz7fuzSKuYSMaF_JwvLeysmWzIJSpIeT8oVHSrth9t3YeyWSuuZtdzkxrqiUWr7h0S2iPWVst2po4cR3mMVt2-pExckDiNTDrm7PM0-ew-ZIxzYQ"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/1ea6b70f50cf450ba88cb0fcace4f6ca/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMzA0ZTc5ZDMyNDAzNmM0YWVlMjAyYzczYjUSCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "4976",
+      "deviceType": "DESKTOP"
+    },
+    {
+      "name": "projects/14475895491893845220/screens/7240c0aa32e84fde8f4ec84e5a41f11a",
+      "title": "MediQueue — Doctor Dashboard",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/7240c0aa32e84fde8f4ec84e5a41f11a/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1XI3NoyayXv2osYEDeAhTb3mD0QmMaknAM-wCMHOct9WBL3TxcN9aYW1aXk2H0AllWVdyb5u_VP8dAs7CK1CbHlb7ywjWoADw9DCsx0qs5_R6-j3xKJ9GHz1lgPinVshUOMABikjI6MSqBkCdDiemFJxlW97W1RQ_iglcFtHqDB2stedxodMrZHEzFW6q6pg40SLrmv3hfJfJgLkuMngKTvrvjh1Snt4ubWOVDChIK2sQ"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/7240c0aa32e84fde8f4ec84e5a41f11a/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMzAyMDllNjY0ZDAzNzQ5YWUxMjAzMGUyYWYSCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3506",
+      "deviceType": "DESKTOP"
+    },
+    {
+      "name": "projects/14475895491893845220/screens/18931fcf8c704c7cb3aa00b66f74f241",
+      "title": "MediQueue — Live Queue Tracking",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/18931fcf8c704c7cb3aa00b66f74f241/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1Wr0YO5Wto2XEqSnFquAXJn5U_yXXAY1UxLqMuvkv0mQ5fL466cqcEdQ3sHeFP2RvknNX6oBtEjRrJhyJzCEHgKsoVIQem7Z2ONSwMbmHfwjoS1SxmszMhOinwV3fXEfu8Ms_ougIs-AdDXYYeA3jdSx9YHZ1jg3-hj-jRP6uDEfK5wd3X8Eq4YCHZm0DxTCs79vp985ut9EaJPtWreu7MSdsDY0geWf8piBMSLP5ll2w"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/18931fcf8c704c7cb3aa00b66f74f241/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMzAwOGM3NzhmZDA0MzEwNDhlYzIwNWFjNzYSCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3060",
+      "deviceType": "DESKTOP"
+    },
+    {
+      "name": "projects/14475895491893845220/screens/c961f93e16f445e6a1635d274251adc4",
+      "title": "MediQueue — Account Registration",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/c961f93e16f445e6a1635d274251adc4/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1WfecCWeK0yrb10eda9FbiU7e1vdw3y3kzUWjsZjT81GE926tz-AYvmxPfMQS6gn9V5RepR49Ff8mD3SpIzsekWD_a0Jm6edeKy1om05_TzRjNy3ZvlbC-rzKzk8qqwctgQgzmfxKgylkQOR1XvxxaGG3KKN8kQZT1P6nkNIb5EjVhsdrjBGjuI-p_ZEWY-eBXYnuoKFVJoHq81v56Os3oq6xHJ8bijTxVfUc-TxDTtRA"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/c961f93e16f445e6a1635d274251adc4/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMmZmZTExZDAyZjA3YzRlZTExMDAwNjNlOWESCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2436",
+      "deviceType": "DESKTOP"
+    },
+    {
+      "name": "projects/14475895491893845220/screens/850761a860b04c33a5cb4c214ef99518",
+      "title": "MediQueue Design System & Spec",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/850761a860b04c33a5cb4c214ef99518/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1W6vDa-SlWqO90VMYeU9ilc1C0gSZeehhCYkVn2an56tYRHmQxok1mEp7DOfBhrI01NaDkzei1-Tlmfc8MRGlqoRoglPg6lwc8BT4p9_cEpPgG2lHBClyC0I3dPPYRzRTpzJKqbf4ksfR5B9GaO1xMBwpwy3vRnlBTlk_7JwD2vtk2kNvHqKs6vkW1_T2EMMTNy8VOPTZvjCd8BaBY7lQDr599NZkdzQKRin-LUZ6hi"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/850761a860b04c33a5cb4c214ef99518/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMmViZjExZDMwODA4OWFmNjlkMDgyNTNkY2QSCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "8188",
+      "deviceType": "DESKTOP"
+    },
+    {
+      "name": "projects/14475895491893845220/screens/dcfde5525f2d4304b93bf9671a7893a8",
+      "title": "MediQueue — Clinical Sign-In",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/dcfde5525f2d4304b93bf9671a7893a8/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1WdzLnegu-fkdVkQhPuvuzqihMww15UYcLxPEboZqWojMaMLbkzin9ggDpDDv79NOCdZ8NkTz8GwG6DobDiGTK3IaMTykyJV2Kloj317-60MDy6K1IpPNv6uFLLK7QqVt5v5iq9Z7r4oCPlOEqCNs1y3LskTl9hlwJre0mcNutxrJ3ILLNuQgX0fXh-UJETBuJQ0eb4GSXk9l3f3pMebSkMdJAahyhQOQLavUPIxX974g"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/dcfde5525f2d4304b93bf9671a7893a8/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMmZmYWE3NDJiZDAwMzAxM2ViNTIwN2Q4ZTcSCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2048",
+      "deviceType": "DESKTOP"
+    },
+    {
+      "name": "projects/14475895491893845220/screens/0752c2af192c41c989192b3b6dd8cd23",
+      "title": "MediQueue — Patient Dashboard",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/0752c2af192c41c989192b3b6dd8cd23/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1VkIzguah2la-IckZZOvfMLlpj0mNY4Gh-2KZayD_kuJHIHWtZR-7rXMoyqV_10atRy89Q0pRFentWgESRUriakrYEoctSvDDRkGAAzS4pJtR92vvM2V_Qos3mpPAnejwbC_3k-H6zErtIxuO0xVK97Bkv-CRh8K0Li6xaYWzJDNXVGvMkIQfEYinQpGzTuI71-YLaeNBjZ6mRh60FsE27dZN4NhTWQp9B9-7g-O3jh"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/0752c2af192c41c989192b3b6dd8cd23/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMzAwMjNiMThhZTAyMmQ0ZGEyNWUwODJmYjQSCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2680",
+      "deviceType": "DESKTOP"
+    },
+    {
+      "name": "projects/14475895491893845220/screens/05d5e46664de424ab080945413e2f0d4",
+      "title": "MediQueue — Landing Page",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/05d5e46664de424ab080945413e2f0d4/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1WRSmiVfeibu4dTUjati9MJPwJmWUeCPhYA5KegELPcee-FIW6w6NZghRQOhWXuPx_yZ654ho8B1vx6GwctCoIZb7kxFTUmnS576cbzaM9pT5sc4rXdNRu16GDJrLY23TcATF8taoGcV7XdLFlMxNPQ1jDRiCMYRH3gXZ-NMuwnp9yEZW5tq5WqiYRsx8L8O62k0Oea_82lWR8VIzapPB9ugeSAL2ylEiCrpd28wz53"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/05d5e46664de424ab080945413e2f0d4/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMmZlZDI3MjYzNzAyMmQ1N2FiZjcwN2Y3NmESCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2186",
+      "deviceType": "DESKTOP"
+    },
+    {
+      "name": "projects/14475895491893845220/screens/a76f89ea318e485db6a7e74bf0e1c29d",
+      "title": "MediQueue — Doctor Consultation Form",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/a76f89ea318e485db6a7e74bf0e1c29d/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1Urm61sV7yztIn8102pE0uz-JT8GxwirCmv8YVyPyE4DEXEiHxZF-hQuHahMyGUb77PRhMM115_Yf4G5UT-bHwoxG9jOlz8wXsvU12wNaAeN190rQBtYa87jy5wsa6XCtpb2m939rtqLvxjpfB82nL99SUw_5Zxn_-ZEJcDFjPLmIhARQ8quofJqUaKh8CdSlDrpw8aScYz98M9fdFGaymcsQRIfeMLG9PdZx7pzXXL3g"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/a76f89ea318e485db6a7e74bf0e1c29d/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMzAzOGFlZDAxMDAzMzg1YWFlYTIxMGMxNzkSCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "5452",
+      "deviceType": "DESKTOP"
+    },
+    {
+      "name": "projects/14475895491893845220/screens/e088dea2ec2540f19e788142ad05420b",
+      "title": "MediQueue — Visit History",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/e088dea2ec2540f19e788142ad05420b/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1XMICRh1Fz1FFiTcmHEfQgoCaarvBacGbcIEU30969YIz8pJ8IIaupNR9hN2l7Gpe5J3QQUYVsUD7OQoXiYu803UB1yx5O3T_Xyvd6SCh7UWZA6Z7DUFdrSdfHJgLhPwrVe1aSIK4-4voUVnUI35oOqrROpzvC8BtPcmRyQvxrjAKtbCwdq5nuroJBPbZ--8QuRu72xasB38Wpe7NcCIyOLNrRsaVpxgKsTqG8n655LVQ"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/e088dea2ec2540f19e788142ad05420b/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMzAwZTA1ZWM1NTA1MjI4NGFlYmIzNjhmNDgSCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "4332",
+      "deviceType": "DESKTOP"
+    },
+    {
+      "name": "projects/14475895491893845220/screens/eefc5576cef642188d5c7a95a4196e15",
+      "title": "MediQueue — Admin Dashboard",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/eefc5576cef642188d5c7a95a4196e15/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1XjBExe7rqS5bsXlIENmOhFbK18NcBlVC6bOAwlQrQTKI7czZFVpdaCZD2gVPn8VAsF8aGK7E3vqBA5eP96ek0Lu0YoMiLBaWT-Nu4wsDXDyklnOur3CmoG04ghfyol1SuZsawVSTk3BQ4YWSbhZIl590Ns0jsziRJYp76Y2XuFUzkdvIVD9JC7yCCChWsLJdK0FrG4QfSlng9CB9_WVqPU6CTxe70htIyHNU9QcS_QvA"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/eefc5576cef642188d5c7a95a4196e15/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMzA0MWVjMGVkMTA3YzRlZTExMDAwNjNlOWESCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "8560",
+      "deviceType": "DESKTOP"
+    },
+    {
+      "name": "projects/14475895491893845220/screens/fafe4958e3a4481ca0adac86d69ed7b7",
+      "title": "MediQueue — Reports Library",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/fafe4958e3a4481ca0adac86d69ed7b7/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1U_c9D_NdPtLWYSAnVbvjULsZZohLn5z9w_sBYdIMZ1sv_26FpQBeJ9QS8BqH0SO95hPHlO3uRukLRnKG_mgc0y8cQ9OAtb8mT30sPfjSE20No24TKDyJKNfDRRF58BM3uXdCTwJiv9i5FPzJ4VF0RBpZnNxfWIyOSGW8peDVtyjohmCLZAkQ_XdbC7tcmHv6cwOXblgXtrYmMrkoM3kegOJWv0RI0hWmHWP7P9-u6Gaw"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/fafe4958e3a4481ca0adac86d69ed7b7/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMzAxYTk0MzEzNzA5MjVjNzAyYzgxODg4ZWISCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3178",
+      "deviceType": "DESKTOP"
+    },
+    {
+      "name": "projects/14475895491893845220/screens/aa0b3498e45d446ab26547cea5895f65",
+      "title": "MediQueue — Patient Detail & Clinical Chart",
+      "screenshot": {
+        "name": "projects/14475895491893845220/screens/aa0b3498e45d446ab26547cea5895f65/fileEntries/screenshot",
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1XCIwC7ilXzRRLKJipN4CUpx6pmo8zB9qOAUlDaOFCvpD_omGJafgdKTF1zww4rroOlmqmy6hqC_DHYGbP-eh7V8Vpr_VZ130-X5-ZeC7CpL8cdnnuOGsR5ex40sngRhBYVeP2-VYi4DQusO6I-Bz7iL_S7mb-2LQWXXDDeAfFvCUuyYOg7ROxFrxtPaN7RpIgni75tWvXvgYNW0_-jrFNFhNurFU0PLqAtWsWnTGIcaA"
+      },
+      "htmlCode": {
+        "name": "projects/14475895491893845220/screens/aa0b3498e45d446ab26547cea5895f65/fileEntries/html",
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJyEgxzdGl0Y2hfZmlsZXMaYgosc3RpdGNoX2h0bWxfMDAwNjVkMzAyOWQ4MGNmYjA3ZTg0NTIyNGIwYTcyMDASCxIHEP218-mFDhgBkgEkCgpwcm9qZWN0X2lkEhZCFDE0NDc1ODk1NDkxODkzODQ1MjIw&filename=&opi=89354086",
+        "mimeType": "text/html"
+      },
+      "width": "2870",
+      "height": "4540",
+      "deviceType": "DESKTOP"
+    }
+  ]
+}

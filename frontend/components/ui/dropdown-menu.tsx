@@ -174,12 +174,13 @@ DropdownMenuContent.displayName = "DropdownMenuContent";
 export interface DropdownMenuItemProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   inset?: boolean;
+  asChild?: boolean;
 }
 
 export const DropdownMenuItem = React.forwardRef<
   HTMLButtonElement,
   DropdownMenuItemProps
->(({ className, inset, onClick, children, ...props }, ref) => {
+>(({ className, inset, onClick, asChild = false, children, ...props }, ref) => {
   const { setOpen } = useDropdownMenu();
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -189,16 +190,29 @@ export const DropdownMenuItem = React.forwardRef<
     }
   };
 
+  const itemClassName = cn(
+    "relative flex w-full cursor-pointer select-none items-center rounded-lg px-3 py-2 text-sm text-slate-700 outline-none transition-colors hover:bg-slate-100 hover:text-slate-900 focus:bg-slate-100 focus:text-slate-900 disabled:pointer-events-none disabled:opacity-50 text-left",
+    inset && "pl-8",
+    className
+  );
+
+  if (asChild && React.isValidElement(children)) {
+    const child = children as React.ReactElement<{ className?: string; onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void }>;
+    return React.cloneElement(child, {
+      className: cn(itemClassName, child.props.className),
+      onClick: (e: React.MouseEvent<HTMLButtonElement>) => {
+        child.props.onClick?.(e);
+        handleClick(e);
+      },
+    });
+  }
+
   return (
     <button
       ref={ref}
       role="menuitem"
       type="button"
-      className={cn(
-        "relative flex w-full cursor-pointer select-none items-center rounded-lg px-3 py-2 text-sm text-slate-700 outline-none transition-colors hover:bg-slate-100 hover:text-slate-900 focus:bg-slate-100 focus:text-slate-900 disabled:pointer-events-none disabled:opacity-50 text-left",
-        inset && "pl-8",
-        className
-      )}
+      className={itemClassName}
       onClick={handleClick}
       {...props}
     >

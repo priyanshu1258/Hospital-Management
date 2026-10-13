@@ -1,24 +1,64 @@
+"use client";
+
+import * as React from "react";
+import { Sidebar } from "@/components/layout/Sidebar";
+import { Topbar } from "@/components/layout/Topbar";
+import {
+  LayoutDashboard,
+  Clock,
+  History,
+  FileText,
+  Calendar,
+} from "lucide-react";
+
+const patientNavItems = [
+  {
+    label: "Dashboard",
+    href: "/patient/dashboard",
+    icon: <LayoutDashboard className="h-4 w-4" />,
+  },
+  {
+    label: "Live Queue",
+    href: "/patient/queue",
+    icon: <Clock className="h-4 w-4" />,
+    badge: "1",
+  },
+  {
+    label: "Visit History",
+    href: "/patient/history",
+    icon: <History className="h-4 w-4" />,
+  },
+  {
+    label: "Medical Reports",
+    href: "/patient/reports",
+    icon: <FileText className="h-4 w-4" />,
+  },
+];
+
 export default function PatientLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen">
-      {/* Sidebar placeholder — will be replaced in Phase 2 */}
-      <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:border-r lg:border-slate-200 lg:bg-white">
-        <div className="flex h-16 items-center gap-2 border-b border-slate-200 px-6">
-          <div className="h-8 w-8 rounded-lg bg-blue-600" />
-          <span className="text-lg font-semibold text-slate-900">MediQueue</span>
-        </div>
-        <nav className="flex-1 p-4 space-y-1">
-          <a href="/patient/dashboard" className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">Dashboard</a>
-          <a href="/patient/queue" className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">Queue</a>
-          <a href="/patient/history" className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">History</a>
-          <a href="/patient/reports" className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">Reports</a>
-        </nav>
-      </aside>
-      <main className="flex-1 bg-slate-50">{children}</main>
+    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+      <Sidebar
+        items={patientNavItems}
+        title="MediQueue"
+        roleBadge="Patient"
+      />
+      <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
+        <Topbar
+          pageTitle="Patient Portal"
+          userName="Ravi Kumar"
+          userRole="patient"
+          userEmail="patient1@hospital.test"
+          navItems={patientNavItems}
+        />
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+          <div className="mx-auto max-w-7xl">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }

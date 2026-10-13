@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Activity, Shield, Clock, Users, ArrowRight, Lock, Mail, AlertCircle } from "lucide-react";
+import { signIn, getSession } from "next-auth/react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -27,17 +28,36 @@ export default function LoginPage() {
     setIsLoading(true);
     setError(null);
 
-    // Simple role redirect based on email for Phase 2 UI test
-    setTimeout(() => {
-      setIsLoading(false);
-      if (email.includes("admin")) {
+    try {
+      const res = await signIn("credentials", {
+        email: email.trim().toLowerCase(),
+        password,
+        redirect: false,
+      });
+
+      if (!res || res.error) {
+        setError("Invalid credentials. Please check your email and password.");
+        setIsLoading(false);
+        return;
+      }
+
+      // Retrieve authenticated session for verified role-based routing
+      const session = await getSession();
+      const role = session?.user?.role;
+
+      if (role === "admin") {
         router.push("/admin/dashboard");
-      } else if (email.includes("cardio") || email.includes("doctor")) {
+      } else if (role === "doctor") {
         router.push("/doctor/dashboard");
       } else {
         router.push("/patient/dashboard");
       }
-    }, 400);
+      router.refresh();
+    } catch (err: unknown) {
+      setError("An unexpected authentication error occurred. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

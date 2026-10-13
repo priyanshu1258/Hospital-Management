@@ -50,9 +50,6 @@ export default function PatientLayout({
       <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
         <Topbar
           pageTitle="Patient Portal"
-          userName="Ravi Kumar"
-          userRole="patient"
-          userEmail="patient1@hospital.test"
           navItems={patientNavItems}
         />
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">

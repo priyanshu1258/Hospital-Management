@@ -69,13 +69,25 @@ frontend/
 - [x] Phase 1: Stitch MCP UI Generation (Design system + 12 screen exports in design/stitch/)
 - [x] Phase 2: Convert Stitch → Next.js Components (All 12 production screens + shared components + responsive layouts)
 - [x] Phase 3: Database Layer (Mongoose connection cache, 9 indexed models, comprehensive seed dataset, integration tests)
-- [ ] Phase 4: Authentication & RBAC
+- [x] Phase 4: Authentication & RBAC (NextAuth v5, Credentials provider, bcrypt-12, JWT 24h, route guard middleware, RBAC helpers)
 - [ ] Phase 5: Core Services (Queue Engine)
 - [ ] Phase 6: API Routes
 - [ ] Phase 7: Wire UI to Backend
 - [ ] Phase 8: Polish & Security
 - [ ] Phase 9: Simulator & Evaluation
 - [ ] Phase 10: Final Verification
+
+## Authentication & RBAC Architecture (Phase 4)
+- **Engine**: NextAuth v5 (Auth.js) with custom Credentials provider and 24-hour stateless JWT session strategy.
+- **Password Security**: Passwords salted and hashed with `bcryptjs` using work factor / cost 12.
+- **Atomic Identification**: During patient registration, hospital identifiers (`HSP-YYYY-NNNNNN`) are atomically generated via the `Counter` collection using `$inc: { seq: 1 }` with `upsert: true`.
+- **Route Guard Middleware**: `middleware.ts` enforces role separation:
+  - `/patient/*` strictly restricted to `patient` role.
+  - `/doctor/*` strictly restricted to `doctor` role.
+  - `/admin/*` strictly restricted to `admin` role.
+  - Unauthenticated requests are redirected to `/login?callbackUrl=...`. Cross-role violations are dynamically redirected to the respective authenticated role's dashboard.
+- **API RBAC Protection**: `lib/auth/rbac.ts` provides `requireAuth()` and `requireRole(...roles)` utilities returning strongly-typed sessions and throwing `UnauthorizedError` (401) or `ForbiddenError` (403).
+- **Client Dynamic UI**: `components/layout/Topbar.tsx` dynamically surfaces authenticated user identity, role pill badge, avatar initials, and sign-out handler across all portals.
 
 ## Database Architecture (Phase 3)
 - **Connection**: Cached singleton pattern (`global.mongooseCache`) in `lib/db/connect.ts` preventing connection churn during Next.js Hot Module Replacement.

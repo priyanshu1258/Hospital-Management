@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Activity, User, Stethoscope, Shield, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Activity, User, Stethoscope, Shield, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import { signIn } from "next-auth/react";
 import { cn } from "@/lib/utils";
 
 type Role = "patient" | "doctor" | "admin";
@@ -29,13 +30,63 @@ export default function RegisterPage() {
   const [dob, setDob] = React.useState("1995-05-15");
 
   const [isLoading, setIsLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError(null);
 
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const payload: Record<string, unknown> = {
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        phone: phone.trim(),
+        password,
+        role,
+      };
+
+      if (role === "patient") {
+        payload.dob = dob;
+        payload.gender = gender.toLowerCase();
+      } else if (role === "doctor") {
+        payload.specialization = specialization;
+        payload.registrationNo = registrationNo;
+        payload.departmentId =
+          specialization === "Cardiology"
+            ? "CARD"
+            : specialization === "Neurology"
+            ? "NEUR"
+            : specialization === "Orthopedics"
+            ? "ORTH"
+            : "GENM";
+      }
+
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Registration failed. Please check the form.");
+      }
+
+      // Auto sign-in upon successful registration
+      const loginRes = await signIn("credentials", {
+        email: email.trim().toLowerCase(),
+        password,
+        redirect: false,
+      });
+
+      if (loginRes?.error) {
+        router.push("/login");
+        return;
+      }
+
+      // Role-based redirect
       if (role === "admin") {
         router.push("/admin/dashboard");
       } else if (role === "doctor") {
@@ -43,7 +94,16 @@ export default function RegisterPage() {
       } else {
         router.push("/patient/dashboard");
       }
-    }, 400);
+      router.refresh();
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Failed to complete registration");
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -63,6 +123,13 @@ export default function RegisterPage() {
             </p>
           </div>
         </div>
+
+        {error && (
+          <div className="mb-6 flex items-center gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700 border border-red-200">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
 
         <form onSubmit={handleRegister} className="space-y-6">
           {/* Role selector as 3 radio cards */}

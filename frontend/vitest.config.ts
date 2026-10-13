@@ -10,10 +10,16 @@ export default defineConfig({
     globals: true,
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    server: {
+      deps: {
+        inline: ["next-auth"],
+      },
+    },
   },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "."),
+      "next/server": path.resolve(__dirname, "node_modules/next/server.js"),
     },
   },
 });

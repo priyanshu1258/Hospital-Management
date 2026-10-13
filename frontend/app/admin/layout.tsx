@@ -54,9 +54,6 @@ export default function AdminLayout({
       <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
         <Topbar
           pageTitle="Administrative Console"
-          userName="Chief Administrator"
-          userRole="admin"
-          userEmail="admin@hospital.test"
           navItems={adminNavItems}
         />
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">

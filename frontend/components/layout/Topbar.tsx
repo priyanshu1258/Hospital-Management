@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSession, signOut } from "next-auth/react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,13 +30,27 @@ export interface TopbarProps {
 
 export function Topbar({
   pageTitle,
-  userName = "Clinical User",
-  userRole = "patient",
-  userEmail = "user@hospital.test",
+  userName,
+  userRole,
+  userEmail,
   navItems = [],
   onLogout,
   className,
 }: TopbarProps) {
+  const { data: session } = useSession();
+
+  const activeName = userName || session?.user?.name || "Clinical User";
+  const activeRole = userRole || (session?.user?.role as string) || "patient";
+  const activeEmail = userEmail || session?.user?.email || "user@hospital.test";
+
+  const handleSignOut = () => {
+    if (onLogout) {
+      onLogout();
+    } else {
+      signOut({ callbackUrl: "/login" });
+    }
+  };
+
   const getInitials = (name: string) => {
     return name
       .split(" ")
@@ -103,9 +118,9 @@ export function Topbar({
           </h1>
           <Badge
             variant="outline"
-            className={cn("hidden sm:inline-flex capitalize text-[11px] font-semibold border", getRoleBadgeVariant(userRole))}
+            className={cn("hidden sm:inline-flex capitalize text-[11px] font-semibold border", getRoleBadgeVariant(activeRole))}
           >
-            {userRole}
+            {activeRole}
           </Badge>
         </div>
       </div>
@@ -127,28 +142,28 @@ export function Topbar({
           <DropdownMenuTrigger asChild>
             <button className="flex items-center gap-2 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 p-0.5">
               <Avatar className="h-8 w-8 border border-slate-200 bg-blue-50 text-blue-700 font-semibold text-xs">
-                <AvatarFallback>{getInitials(userName)}</AvatarFallback>
+                <AvatarFallback>{getInitials(activeName)}</AvatarFallback>
               </Avatar>
               <div className="hidden text-left md:block">
                 <p className="text-xs font-semibold text-slate-900 leading-none truncate max-w-[120px]">
-                  {userName}
+                  {activeName}
                 </p>
                 <p className="text-[10px] text-slate-500 capitalize leading-tight mt-0.5">
-                  {userRole}
+                  {activeRole}
                 </p>
               </div>
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>
-              <p className="text-sm font-semibold text-slate-900">{userName}</p>
-              <p className="text-xs text-slate-500 font-normal truncate">{userEmail}</p>
+              <p className="text-sm font-semibold text-slate-900">{activeName}</p>
+              <p className="text-xs text-slate-500 font-normal truncate">{activeEmail}</p>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link href="/patient/dashboard" className="cursor-pointer">
+              <Link href={`/${activeRole}/dashboard`} className="cursor-pointer">
                 <User className="mr-2 h-4 w-4" />
-                <span>My Profile</span>
+                <span>My Dashboard</span>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
@@ -159,7 +174,7 @@ export function Topbar({
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onClick={onLogout || (() => { window.location.href = "/login"; })}
+              onClick={handleSignOut}
               className="text-red-600 cursor-pointer"
             >
               <LogOut className="mr-2 h-4 w-4" />

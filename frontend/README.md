@@ -68,7 +68,7 @@ frontend/
 - [x] Phase 0: Project Setup
 - [x] Phase 1: Stitch MCP UI Generation (Design system + 12 screen exports in design/stitch/)
 - [x] Phase 2: Convert Stitch → Next.js Components (All 12 production screens + shared components + responsive layouts)
-- [ ] Phase 3: Database Layer
+- [x] Phase 3: Database Layer (Mongoose connection cache, 9 indexed models, comprehensive seed dataset, integration tests)
 - [ ] Phase 4: Authentication & RBAC
 - [ ] Phase 5: Core Services (Queue Engine)
 - [ ] Phase 6: API Routes
@@ -76,6 +76,23 @@ frontend/
 - [ ] Phase 8: Polish & Security
 - [ ] Phase 9: Simulator & Evaluation
 - [ ] Phase 10: Final Verification
+
+## Database Architecture (Phase 3)
+- **Connection**: Cached singleton pattern (`global.mongooseCache`) in `lib/db/connect.ts` preventing connection churn during Next.js Hot Module Replacement.
+- **Models & Indexes**:
+  - `User`: `{ email: 1 }` (unique), bcrypt password hash with cost 12, roles: `admin`, `doctor`, `patient`.
+  - `Patient`: `{ hospitalId: 1 }` (unique, format: `HSP-YYYY-NNNNNN`), `userId` reference, optional ABHA reference.
+  - `Doctor`: `{ departmentId: 1, status: 1 }`, specialization, registration number, average consultation time, active assignment tracking.
+  - `Department`: `{ code: 1 }` (unique), code uppercase (e.g. `CARD`, `NEUR`, `ORTH`, `GENM`), consultation time parameters.
+  - `QueueEntry`:
+    - Indexes: `{ departmentId: 1, status: 1, priority: 1, enqueuedAt: 1 }`, `{ patientId: 1, createdAt: -1 }`, `{ tokenDate: 1, departmentId: 1 }`.
+    - Version counter for atomic compare-and-swap claims.
+    - Priority levels: `0` (STAT/Emergency), `1` (Urgent), `2` (Priority), `3` (Routine).
+  - `Visit`: `{ patientId: 1, startedAt: -1 }`, clinical diagnosis, multi-item prescriptions (`drug`, `dose`, `frequency`, `duration`, `notes`), diagnostic test requisitions with urgency (`Routine`, `Urgent`, `STAT`).
+  - `Report`: `{ patientId: 1, uploadedAt: -1 }`, diagnostic types (`blood`, `ecg`, `xray`, `mri`, `pdf`, `other`), Cloudinary ID, lab metadata.
+  - `Counter`: Atomic sequence incrementor for daily tokens (`token_<DEPT>_<DATE>`) and hospital registration IDs (`hospital_id_<YEAR>`).
+  - `AuditLog`: `{ resourceId: 1, timestamp: -1 }`, HIPAA-style audit trail for access tracking.
+- **Seed Script**: `scripts/seed.ts` populating 1 Admin, 5 Doctors, 20 Patients, 10 completed visits with prescriptions, 6 diagnostic reports, 5 waiting entries across all 4 priority levels, and initial counters.
 
 ## License
 Academic project — not licensed for production use.

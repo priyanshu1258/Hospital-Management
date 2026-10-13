@@ -70,12 +70,27 @@ frontend/
 - [x] Phase 2: Convert Stitch → Next.js Components (All 12 production screens + shared components + responsive layouts)
 - [x] Phase 3: Database Layer (Mongoose connection cache, 9 indexed models, comprehensive seed dataset, integration tests)
 - [x] Phase 4: Authentication & RBAC (NextAuth v5, Credentials provider, bcrypt-12, JWT 24h, route guard middleware, RBAC helpers)
-- [ ] Phase 5: Core Services (Queue Engine)
+- [x] Phase 5: Core Services (Queue engine scoring, aging fairness, no-show reaper, atomic claim CAS, wait estimator, token generator, audit logger, report manager)
 - [ ] Phase 6: API Routes
 - [ ] Phase 7: Wire UI to Backend
 - [ ] Phase 8: Polish & Security
 - [ ] Phase 9: Simulator & Evaluation
 - [ ] Phase 10: Final Verification
+
+## Core Algorithmic Architecture (Phase 5)
+- **Scoring Function**:
+  $$\text{Score} = 100 \times (4 - \text{priority}) + 2.05 \times \text{waitingMinutes} + 5 \times \mathbb{I}_{\text{appointment}} - 2 \times \frac{\text{estServiceMin}}{60}$$
+  - **Priority Base**: $P_0=400$ (STAT/Emergency), $P_1=300$ (Urgent), $P_2=200$ (Priority), $P_3=100$ (Routine).
+  - **Aging Fairness**: Ensures that long-waiting non-urgent patients ($P_3$ at 100+ minutes) organically advance past fresh higher-priority non-emergency arrivals ($P_1$ at 0 minutes), eliminating starvation.
+  - **Appointment Edge**: $+5$ point boost respects pre-booked clinic appointments over unheralded walk-ins at identical clinical priority.
+  - **Quick Consult Reward**: Marginal penalty on longer consultations rewards rapid throughput for shorter check-ups.
+- **No-Show Reaper**: `reapNoShows(deptId)` automatically identifies called patients where $(\text{now} - \text{calledAt}) > 5\text{ mins}$, marks status `no_show`, and immediately frees their assigned doctors to prevent station idling.
+- **Atomic Optimistic Concurrency Claims**: `doctorAssigner.pullNext(doctorId)` claims patients using Compare-And-Swap (CAS) on `version` and `status: 'waiting'`, throwing `ConflictError` on race condition collisions.
+- **Rule-Based Dynamic Wait Estimator**:
+  $$\text{Wait Estimate} = \left(\frac{\sum \text{serviceMin}_{\text{ahead}}}{\max(1, N_{\text{doctors}})} + \text{Remaining}_{\text{current}}\right) \times 1.1$$
+  Applies clinical buffer (+10%) and dynamically responds to active doctor parallelism and queue depth.
+- **Atomic Token Generation**: Generates non-colliding sequential department queue tokens under high concurrency (verified across 100 simultaneous requests).
+- **Report Validation & Storage**: Rejects DICOM files and files $>10\text{MB}$; routes accepted PDF/JPEG/PNG assets to Cloudinary.
 
 ## Authentication & RBAC Architecture (Phase 4)
 - **Engine**: NextAuth v5 (Auth.js) with custom Credentials provider and 24-hour stateless JWT session strategy.

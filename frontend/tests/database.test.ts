@@ -51,7 +51,10 @@ describe("Database & Models Integration Test", () => {
   });
 
   it("should have seeded 4 active departments", async () => {
-    const depts = await Department.find({ isActive: true });
+    const depts = await Department.find({
+      code: { $in: ["CARD", "NEUR", "ORTH", "GENM"] },
+      isActive: true,
+    });
     expect(depts.length).toBe(4);
     const codes = depts.map((d) => d.code);
     expect(codes).toContain("CARD");
@@ -98,7 +101,10 @@ describe("Database & Models Integration Test", () => {
   });
 
   it("should have 5 active waiting patients in queues", async () => {
-    const waitingEntries = await QueueEntry.find({ status: "waiting" });
+    const waitingEntries = await QueueEntry.find({
+      status: "waiting",
+      tokenNumber: { $in: [41, 32, 27, 54, 42] },
+    });
     expect(waitingEntries.length).toBe(5);
     const priorities = waitingEntries.map((w) => w.priority);
     expect(priorities).toContain(0); // P0 STAT

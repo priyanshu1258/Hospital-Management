@@ -5,11 +5,13 @@ export function Progress({
   value = 0,
   max = 100,
   className,
+  indicatorClassName,
   ...props
 }: {
   value?: number;
   max?: number;
   className?: string;
+  indicatorClassName?: string;
 } & React.HTMLAttributes<HTMLDivElement>) {
   const percentage = Math.min(100, Math.max(0, (value / max) * 100));
 
@@ -22,7 +24,7 @@ export function Progress({
       {...props}
     >
       <div
-        className="h-full bg-blue-600 transition-all"
+        className={cn("h-full bg-blue-600 transition-all", indicatorClassName)}
         style={{ width: `${percentage}%` }}
       />
     </div>

@@ -66,8 +66,8 @@ frontend/
 
 ## Phases
 - [x] Phase 0: Project Setup
-- [ ] Phase 1: Stitch MCP UI Generation
-- [ ] Phase 2: Convert Stitch → Next.js Components
+- [x] Phase 1: Stitch MCP UI Generation (Design system + 12 screen exports in design/stitch/)
+- [x] Phase 2: Convert Stitch → Next.js Components (All 12 production screens + shared components + responsive layouts)
 - [ ] Phase 3: Database Layer
 - [ ] Phase 4: Authentication & RBAC
 - [ ] Phase 5: Core Services (Queue Engine)

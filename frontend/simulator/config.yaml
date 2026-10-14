@@ -1,0 +1,12 @@
+num_doctors: 3
+arrival_rate: 12 # patients per hour per doctor capacity base
+service_mean: 12 # mean consultation duration in minutes
+service_sigma: 0.4 # lognormal scale parameter
+priority_mix:
+  0: 0.05 # P0 - STAT Emergency
+  1: 0.15 # P1 - Urgent / Frail / Elderly
+  2: 0.40 # P2 - Standard Appointment
+  3: 0.40 # P3 - Standard Walk-in
+no_show_rate: 0.10 # 10% no-show probability
+sim_hours: 8 # 8-hour OPD clinical shift
+replications: 30 # 30 Monte Carlo replications per strategy

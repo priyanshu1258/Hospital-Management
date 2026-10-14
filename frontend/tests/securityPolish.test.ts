@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { sanitizeText, sanitizeMultilineText } from "@/lib/utils/sanitize";
 import { consultationCompleteSchema, queueJoinSchema } from "@/lib/validators/queue";
 import { createPatientSchema } from "@/lib/validators/patient";
-import { rateLimitRegister } from "@/lib/rateLimit";
+import { rateLimitRegister, registerLimiter } from "@/lib/rateLimit";
 import { TooManyRequestsError } from "@/lib/utils/errors";
 
 describe("Phase 8: Security & Polish Tests", () => {
@@ -71,7 +71,11 @@ describe("Phase 8: Security & Polish Tests", () => {
 
   describe("Rate Limiting Verification", () => {
     it("enforces max 5 registration attempts per 15 min for an IP", async () => {
-      const testIp = "192.0.2.105";
+      if ("reset" in registerLimiter && typeof (registerLimiter as any).reset === "function") {
+        (registerLimiter as any).reset();
+      }
+
+      const testIp = `192.0.2.${Math.floor(Math.random() * 200) + 1}`;
 
       // 5 requests should pass
       for (let i = 0; i < 5; i++) {

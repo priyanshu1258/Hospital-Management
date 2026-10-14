@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/toast";
 import {
   Stethoscope,
   Plus,
@@ -132,13 +133,55 @@ export default function DoctorConsultationPage() {
     setTests((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const handleCompleteConsultation = () => {
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      alert("Consultation finalized successfully! Patient marked as Done.");
+  const { toast } = useToast();
+
+  const handleCompleteConsultation = async () => {
+    if (!diagnosis.trim()) {
+      toast({
+        title: "Validation Error",
+        description: "Clinical diagnosis is required before finalizing consultation.",
+        variant: "warning",
+      });
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      const res = await fetch(`/api/queue/${visitId}/complete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          complaint,
+          observations,
+          assessment,
+          diagnosis,
+          prescription: prescriptions.filter((p) => p.drug.trim() !== ""),
+          requestedTests: tests.map((t) => ({ name: t.name, urgency: t.urgency })),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to finalize consultation");
+      }
+
+      toast({
+        title: "Consultation Completed",
+        description: "Clinical consultation, prescriptions, and orders recorded successfully.",
+        variant: "success",
+      });
+
       router.push("/doctor/dashboard");
-    }, 500);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Error completing consultation";
+      toast({
+        title: "Completion Failed",
+        description: msg,
+        variant: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

@@ -86,3 +86,32 @@ export function DialogDescription({
     />
   );
 }
+
+export function DialogContent({
+  className,
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn("space-y-4", className)} {...props}>
+      {children}
+    </div>
+  );
+}
+
+export function DialogTrigger({
+  asChild,
+  children,
+  onClick,
+  ...props
+}: {
+  asChild?: boolean;
+  children: React.ReactNode;
+  onClick?: (e: React.MouseEvent) => void;
+} & React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div onClick={onClick} className="inline-block" {...props}>
+      {children}
+    </div>
+  );
+}

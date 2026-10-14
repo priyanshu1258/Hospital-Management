@@ -2,11 +2,25 @@
 
 import * as React from "react";
 import Link from "next/link";
+import useSWR from "swr";
+import { fetcher } from "@/lib/utils/fetcher";
+import { useToast } from "@/components/ui/toast";
 import { TokenCard } from "@/components/queue/TokenCard";
 import { KpiCard } from "@/components/common/KpiCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import {
   Calendar,
   Clock,
@@ -16,10 +30,156 @@ import {
   AlertCircle,
   Pill,
   ChevronRight,
-  ShieldCheck,
+  Plus,
+  RefreshCw,
+  Building,
 } from "lucide-react";
 
+interface PatientMeResponse {
+  patient: {
+    _id: string;
+    hospitalId: string;
+    name: string;
+    dob: string;
+    gender: string;
+    phone: string;
+    abhaRef?: string;
+  };
+  visits: Array<{
+    _id: string;
+    diagnosis: string;
+    complaint: string;
+    startedAt: string;
+    departmentId?: { name: string; code: string };
+    doctorId?: { specialization: string; registrationNo: string };
+    prescription?: Array<{ drug: string; dose: string; frequency: string; duration: string }>;
+  }>;
+  reports: Array<{
+    _id: string;
+    title: string;
+    type: string;
+    uploadedAt: string;
+    fileUrl: string;
+  }>;
+}
+
+interface QueueResponse {
+  myEntry?: {
+    _id: string;
+    tokenNumber: number;
+    tokenDate: string;
+    priority: number;
+    status: "waiting" | "called" | "in_consult" | "done" | "no_show";
+    estimatedWaitMin?: number;
+    departmentId?: { _id: string; name: string; code: string };
+    doctorId?: { _id: string; specialization: string };
+  } | null;
+  snapshot?: Array<{
+    position: number;
+    estimatedWaitMin: number;
+    score: number;
+    entry: {
+      _id: string;
+      tokenNumber: number;
+      status: string;
+      patientId?: { _id: string; name: string };
+    };
+  }>;
+}
+
+interface DepartmentsResponse {
+  departments: Array<{
+    _id: string;
+    name: string;
+    code: string;
+    avgConsultationMin: number;
+  }>;
+}
+
 export default function PatientDashboardPage() {
+  const { toast } = useToast();
+  const [isJoinOpen, setIsJoinOpen] = React.useState(false);
+  const [selectedDept, setSelectedDept] = React.useState("");
+  const [visitType, setVisitType] = React.useState<"walkin" | "appointment">("walkin");
+  const [isJoining, setIsJoining] = React.useState(false);
+
+  // Real-time SWR polling every 5 seconds
+  const {
+    data: queueData,
+    error: queueError,
+    mutate: mutateQueue,
+    isLoading: isQueueLoading,
+  } = useSWR<QueueResponse>("/api/queue", fetcher, {
+    refreshInterval: 5000,
+  });
+
+  const {
+    data: profileData,
+    error: profileError,
+    isLoading: isProfileLoading,
+  } = useSWR<PatientMeResponse>("/api/patients/me", fetcher);
+
+  const { data: deptsData } = useSWR<DepartmentsResponse>("/api/departments", fetcher);
+
+  const myEntry = queueData?.myEntry;
+  const patient = profileData?.patient;
+  const visits = profileData?.visits || [];
+  const reports = profileData?.reports || [];
+
+  // Determine queue position from snapshot
+  const currentPosition = React.useMemo(() => {
+    if (!myEntry || !queueData?.snapshot) return 1;
+    const found = queueData.snapshot.find((s) => s.entry._id === myEntry._id);
+    return found ? found.position : 1;
+  }, [myEntry, queueData?.snapshot]);
+
+  // Join Queue Action
+  const handleJoinQueue = async () => {
+    if (!selectedDept) {
+      toast({
+        title: "Validation Error",
+        description: "Please select an OPD department to join the queue.",
+        variant: "warning",
+      });
+      return;
+    }
+
+    try {
+      setIsJoining(true);
+      const res = await fetch("/api/queue/join", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          departmentId: selectedDept,
+          type: visitType,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to join queue");
+      }
+
+      toast({
+        title: "Queue Joined",
+        description: `Successfully enqueued! Your token is #${data.queueEntry.tokenNumber}.`,
+        variant: "success",
+      });
+
+      setIsJoinOpen(false);
+      await mutateQueue();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Error joining queue";
+      toast({
+        title: "Queue Join Failed",
+        description: msg,
+        variant: "error",
+      });
+    } finally {
+      setIsJoining(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header Profile Info */}
@@ -27,18 +187,31 @@ export default function PatientDashboardPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Namaste, Ravi Kumar
+              {patient ? `Namaste, ${patient.name}` : "Patient Portal"}
             </h1>
             <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs">
               Active Patient
             </Badge>
           </div>
           <p className="text-sm text-slate-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>Hospital ID: <strong className="text-slate-700">HSP-2025-000123</strong></span>
+            <span>
+              Hospital ID:{" "}
+              <strong className="text-slate-700">
+                {patient?.hospitalId || "Loading..."}
+              </strong>
+            </span>
+            {patient?.abhaRef && (
+              <>
+                <span>•</span>
+                <span>
+                  ABHA: <strong className="text-slate-700">{patient.abhaRef}</strong>
+                </span>
+              </>
+            )}
             <span>•</span>
-            <span>ABHA Reference: <strong className="text-slate-700">91-8273-1928-11</strong></span>
-            <span>•</span>
-            <span>Blood Group: <strong className="text-slate-700">O+ Positive</strong></span>
+            <span>
+              Gender: <strong className="capitalize text-slate-700">{patient?.gender || "N/A"}</strong>
+            </span>
           </p>
         </div>
 
@@ -58,155 +231,263 @@ export default function PatientDashboardPage() {
         </div>
       </div>
 
-      {/* Main Alert: Active Queue Status */}
-      <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 flex items-start gap-3">
-        <Activity className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
-        <div className="flex-1 text-sm">
-          <span className="font-semibold text-blue-900">Your token C-042 is next in line!</span>
-          <p className="text-blue-700 mt-0.5">
-            Please proceed to Room 302, 3rd Floor (Cardiology Department). Dr. Sharma will call your token shortly.
-          </p>
+      {/* Main Active Queue Hero or Join CTA */}
+      {myEntry ? (
+        <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <Activity className="h-5 w-5 text-blue-600 shrink-0 mt-0.5 animate-pulse" />
+            <div className="text-sm">
+              <span className="font-semibold text-blue-900">
+                {myEntry.status === "called"
+                  ? `Your token #${myEntry.tokenNumber} has been CALLED!`
+                  : myEntry.status === "in_consult"
+                  ? `Token #${myEntry.tokenNumber} is currently in consultation`
+                  : `Token #${myEntry.tokenNumber} is waiting at Position #${currentPosition}`}
+              </span>
+              <p className="text-blue-700 mt-0.5">
+                Department: {myEntry.departmentId?.name || "General OPD"} • Est. Wait:{" "}
+                {myEntry.estimatedWaitMin ?? 10} mins
+              </p>
+            </div>
+          </div>
+          <Button size="sm" asChild variant="default" className="bg-blue-600 hover:bg-blue-700 shrink-0">
+            <Link href="/patient/queue">View Stepper</Link>
+          </Button>
         </div>
-        <Button size="sm" asChild variant="default" className="bg-blue-600 hover:bg-blue-700 shrink-0">
-          <Link href="/patient/queue">View Stepper</Link>
-        </Button>
-      </div>
+      ) : (
+        <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-lg bg-blue-50 text-blue-600">
+              <Building className="h-6 w-6" />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-slate-900">
+                Not currently in an OPD Queue
+              </h3>
+              <p className="text-sm text-slate-500">
+                Select your clinical department to join the live triage queue.
+              </p>
+            </div>
+          </div>
+
+          <Dialog open={isJoinOpen} onOpenChange={setIsJoinOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-blue-600 hover:bg-blue-700">
+                <Plus className="mr-2 h-4 w-4" />
+                Join OPD Queue
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Join Hospital OPD Queue</DialogTitle>
+                <DialogDescription>
+                  Choose your consultation department and appointment preference to receive an instant queue token.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4 py-3">
+                <div className="space-y-2">
+                  <Label htmlFor="dept-select">Department</Label>
+                  <select
+                    id="dept-select"
+                    className="w-full rounded-md border border-slate-300 p-2 text-sm focus:border-blue-500 focus:outline-hidden"
+                    value={selectedDept}
+                    onChange={(e) => setSelectedDept(e.target.value)}
+                  >
+                    <option value="">-- Choose Department --</option>
+                    {deptsData?.departments?.map((d) => (
+                      <option key={d._id} value={d._id}>
+                        {d.name} ({d.code}) - Avg {d.avgConsultationMin}m
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="visit-type">Visit Type</Label>
+                  <select
+                    id="visit-type"
+                    className="w-full rounded-md border border-slate-300 p-2 text-sm focus:border-blue-500 focus:outline-hidden"
+                    value={visitType}
+                    onChange={(e) => setVisitType(e.target.value as "walkin" | "appointment")}
+                  >
+                    <option value="walkin">Walk-in OPD</option>
+                    <option value="appointment">Prior Appointment</option>
+                  </select>
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsJoinOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  className="bg-blue-600 hover:bg-blue-700"
+                  onClick={handleJoinQueue}
+                  disabled={isJoining}
+                >
+                  {isJoining ? "Generating Token..." : "Confirm & Join"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      )}
 
       {/* Hero Token Card + Quick KPIs */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1">
-          <TokenCard
-            tokenNumber={42}
-            departmentName="Cardiology OPD"
-            departmentCode="CARD"
-            position={2}
-            estimatedWaitMin={14}
-            status="called"
-            doctorName="Dr. Priya Sharma"
-          />
+          {myEntry ? (
+            <TokenCard
+              tokenNumber={myEntry.tokenNumber}
+              departmentName={myEntry.departmentId?.name || "OPD Department"}
+              departmentCode={myEntry.departmentId?.code || "OPD"}
+              position={currentPosition}
+              estimatedWaitMin={myEntry.estimatedWaitMin ?? 10}
+              status={myEntry.status}
+              doctorName={myEntry.doctorId?.specialization || "Attending Provider"}
+            />
+          ) : (
+            <Card className="border-dashed border-slate-300 p-8 text-center flex flex-col items-center justify-center min-h-[260px] bg-slate-50/50">
+              <Clock className="h-10 w-10 text-slate-400 mb-2" />
+              <h4 className="font-semibold text-slate-800">No Active Token</h4>
+              <p className="text-xs text-slate-500 mt-1 max-w-[200px]">
+                You do not have any pending consultation tokens today.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-4"
+                onClick={() => setIsJoinOpen(true)}
+              >
+                Get Token
+              </Button>
+            </Card>
+          )}
         </div>
 
         <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <KpiCard
             title="Total Consultations"
-            value="14"
+            value={visits.length.toString()}
             icon={<FileText className="h-5 w-5" />}
-            changeLabel="Across 3 Departments"
+            changeLabel="Recorded visits"
+          />
+          <KpiCard
+            title="Diagnostic Reports"
+            value={reports.length.toString()}
+            icon={<Activity className="h-5 w-5" />}
+            changeLabel="Available online"
           />
           <KpiCard
             title="Active Prescriptions"
-            value="3"
+            value={
+              visits.reduce(
+                (sum, v) => sum + (v.prescription?.length || 0),
+                0
+              ).toString()
+            }
             icon={<Pill className="h-5 w-5" />}
-            changeLabel="Updated 3 days ago"
+            changeLabel="Prescribed items"
           />
           <KpiCard
-            title="Lab Reports on File"
-            value="8"
-            icon={<Activity className="h-5 w-5" />}
-            changeLabel="Latest: Lipid Profile"
-          />
-          <KpiCard
-            title="Avg OPD Wait Saved"
-            value="26m"
+            title="Average Queue Wait"
+            value="12m"
             icon={<Clock className="h-5 w-5" />}
-            change={32}
-            trend="up"
-            changeLabel="Compared to manual queue"
+            changeLabel="Hospital-wide median"
           />
         </div>
       </div>
 
-      {/* Two Column Grid: Recent Visits & Active Prescriptions */}
+      {/* Recent Visits & Reports Split */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Visits */}
-        <Card className="border-slate-200">
+        <Card className="border-slate-200 shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <CardTitle className="text-base font-semibold text-slate-900">
               Recent Consultations
             </CardTitle>
-            <Link
-              href="/patient/history"
-              className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1"
-            >
-              View all <ChevronRight className="h-3 w-3" />
-            </Link>
+            <Button asChild variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700">
+              <Link href="/patient/history">
+                View All <ChevronRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="p-3.5 rounded-lg border border-slate-100 bg-slate-50/70 hover:bg-slate-50 transition-colors">
-              <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-                <span>15 Jan 2025 • Cardiology</span>
-                <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px]">
-                  Completed
-                </Badge>
+            {visits.length === 0 ? (
+              <div className="text-center py-8 text-slate-400 text-sm">
+                No past consultations found.
               </div>
-              <p className="text-sm font-semibold text-slate-900">
-                Dr. Priya Sharma — Mild Hypertension Check
-              </p>
-              <p className="text-xs text-slate-600 mt-1 line-clamp-1">
-                Assessment: Blood pressure slightly elevated at 138/88 mmHg. Advised low-sodium diet and Telmisartan.
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-lg border border-slate-100 bg-slate-50/70 hover:bg-slate-50 transition-colors">
-              <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-                <span>02 Dec 2024 • General Medicine</span>
-                <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px]">
-                  Completed
-                </Badge>
-              </div>
-              <p className="text-sm font-semibold text-slate-900">
-                Dr. Rajesh Kumar — Seasonal Bronchitis Follow-up
-              </p>
-              <p className="text-xs text-slate-600 mt-1 line-clamp-1">
-                Assessment: Chest clear on auscultation. Inhaler dosage reduced.
-              </p>
-            </div>
+            ) : (
+              visits.slice(0, 3).map((v) => (
+                <div
+                  key={v._id}
+                  className="p-3 rounded-lg border border-slate-100 hover:bg-slate-50/70 transition-colors flex items-start justify-between"
+                >
+                  <div className="space-y-1">
+                    <div className="font-semibold text-sm text-slate-900">
+                      {v.diagnosis}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      {v.departmentId?.name || "OPD"} • {new Date(v.startedAt).toLocaleDateString()}
+                    </div>
+                    <div className="text-xs text-slate-600 line-clamp-1 italic">
+                      "{v.complaint}"
+                    </div>
+                  </div>
+                  <Badge variant="outline" className="text-xs shrink-0">
+                    Completed
+                  </Badge>
+                </div>
+              ))
+            )}
           </CardContent>
         </Card>
 
-        {/* Active Prescriptions & Lab Reports */}
-        <Card className="border-slate-200">
+        {/* Recent Diagnostic Reports */}
+        <Card className="border-slate-200 shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <CardTitle className="text-base font-semibold text-slate-900">
-              Current Medications
+              Diagnostic Reports
             </CardTitle>
-            <Link
-              href="/patient/reports"
-              className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1"
-            >
-              Reports & Rx <ChevronRight className="h-3 w-3" />
-            </Link>
+            <Button asChild variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700">
+              <Link href="/patient/reports">
+                View All <ChevronRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="flex items-center justify-between p-3 rounded-lg border border-slate-100 bg-white shadow-xs">
-              <div className="flex items-center gap-3">
-                <div className="h-9 w-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs">
-                  Rx
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-slate-900">Telmisartan 40mg</p>
-                  <p className="text-xs text-slate-500">1 tablet once daily (After Breakfast) • 30 days</p>
-                </div>
+            {reports.length === 0 ? (
+              <div className="text-center py-8 text-slate-400 text-sm">
+                No diagnostic reports uploaded yet.
               </div>
-              <Badge variant="outline" className="text-xs text-blue-700 bg-blue-50 border-blue-200">
-                Active
-              </Badge>
-            </div>
-
-            <div className="flex items-center justify-between p-3 rounded-lg border border-slate-100 bg-white shadow-xs">
-              <div className="flex items-center gap-3">
-                <div className="h-9 w-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs">
-                  Rx
+            ) : (
+              reports.slice(0, 3).map((r) => (
+                <div
+                  key={r._id}
+                  className="p-3 rounded-lg border border-slate-100 hover:bg-slate-50/70 transition-colors flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded bg-blue-50 text-blue-600">
+                      <FileText className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="font-medium text-sm text-slate-900 line-clamp-1">
+                        {r.title}
+                      </div>
+                      <div className="text-xs text-slate-500 uppercase">
+                        {r.type} • {new Date(r.uploadedAt).toLocaleDateString()}
+                      </div>
+                    </div>
+                  </div>
+                  <Button asChild variant="outline" size="sm" className="text-xs h-8">
+                    <a href={r.fileUrl} target="_blank" rel="noopener noreferrer">
+                      View
+                    </a>
+                  </Button>
                 </div>
-                <div>
-                  <p className="text-sm font-bold text-slate-900">Atorvastatin 10mg</p>
-                  <p className="text-xs text-slate-500">1 tablet at bedtime • 60 days</p>
-                </div>
-              </div>
-              <Badge variant="outline" className="text-xs text-blue-700 bg-blue-50 border-blue-200">
-                Active
-              </Badge>
-            </div>
+              ))
+            )}
           </CardContent>
         </Card>
       </div>

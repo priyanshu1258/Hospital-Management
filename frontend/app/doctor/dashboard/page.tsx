@@ -3,6 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import useSWR from "swr";
+import { fetcher } from "@/lib/utils/fetcher";
+import { useToast } from "@/components/ui/toast";
 import { KpiCard } from "@/components/common/KpiCard";
 import { PriorityBadge } from "@/components/queue/PriorityBadge";
 import { StatusBadge } from "@/components/queue/StatusBadge";
@@ -22,68 +25,100 @@ import {
   Activity,
   ArrowRight,
   PhoneForwarded,
+  RefreshCw,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const doctorQueue: QueueTableItem[] = [
-  {
-    id: "q-1",
-    tokenNumber: 39,
-    patientName: "Sanjay Singhal",
-    priority: 0,
-    status: "in_consult",
-    type: "walkin",
-    waitTimeMin: 0,
-    department: "Cardiology",
-  },
-  {
-    id: "q-2",
-    tokenNumber: 40,
-    patientName: "Meena Patel",
-    priority: 1,
-    status: "called",
-    type: "appointment",
-    waitTimeMin: 2,
-    department: "Cardiology",
-  },
-  {
-    id: "q-3",
-    tokenNumber: 41,
-    patientName: "Harish Gupta",
-    priority: 2,
-    status: "waiting",
-    type: "appointment",
-    waitTimeMin: 8,
-    department: "Cardiology",
-  },
-  {
-    id: "q-4",
-    tokenNumber: 42,
-    patientName: "Ravi Kumar",
-    priority: 2,
-    status: "waiting",
-    type: "walkin",
-    waitTimeMin: 14,
-    department: "Cardiology",
-  },
-  {
-    id: "q-5",
-    tokenNumber: 43,
-    patientName: "Anita Roy",
-    priority: 3,
-    status: "waiting",
-    type: "walkin",
-    waitTimeMin: 22,
-    department: "Cardiology",
-  },
-];
+interface QueueResponse {
+  snapshot?: Array<{
+    position: number;
+    estimatedWaitMin: number;
+    score: number;
+    entry: {
+      _id: string;
+      tokenNumber: number;
+      priority: 0 | 1 | 2 | 3;
+      status: "waiting" | "called" | "in_consult" | "done" | "no_show";
+      type: "walkin" | "appointment";
+      patientId?: { _id: string; name: string; hospitalId?: string };
+      departmentId?: { name: string; code: string };
+      calledAt?: string;
+    };
+  }>;
+}
 
 export default function DoctorDashboardPage() {
   const router = useRouter();
+  const { toast } = useToast();
+  const [isCallingNext, setIsCallingNext] = React.useState(false);
 
-  const handleCallNext = () => {
-    // Navigate to consultation with next patient in line
-    router.push("/doctor/consultation/V-2025-0099");
+  // Poll live queue every 5s
+  const { data: queueData, mutate: mutateQueue, isValidating } = useSWR<QueueResponse>(
+    "/api/queue",
+    fetcher,
+    { refreshInterval: 5000 }
+  );
+
+  const snapshot = queueData?.snapshot || [];
+
+  // Identify called or active in-consultation patient
+  const activeConsultation = snapshot.find(
+    (s) => s.entry.status === "called" || s.entry.status === "in_consult"
+  );
+
+  const waitingPatients = snapshot.filter((s) => s.entry.status === "waiting");
+  const urgentCount = waitingPatients.filter(
+    (s) => s.entry.priority === 0 || s.entry.priority === 1
+  ).length;
+
+  const handleCallNext = async () => {
+    try {
+      setIsCallingNext(true);
+      const res = await fetch("/api/queue/next", { method: "POST" });
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to advance queue");
+      }
+
+      if (data.queueEntry) {
+        toast({
+          title: "Patient Called",
+          description: `Token #${data.queueEntry.tokenNumber} (${data.patient?.name || "Patient"}) has been called to your consultation chamber.`,
+          variant: "success",
+        });
+        router.push(`/doctor/consultation/${data.queueEntry._id}`);
+      } else {
+        toast({
+          title: "Queue Empty",
+          description: "No patients are currently waiting in the queue.",
+          variant: "default",
+        });
+      }
+
+      await mutateQueue();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to call next patient";
+      toast({
+        title: "Call Next Failed",
+        description: msg,
+        variant: "error",
+      });
+    } finally {
+      setIsCallingNext(false);
+    }
   };
+
+  const queueTableItems: QueueTableItem[] = snapshot.map((item) => ({
+    id: item.entry._id,
+    tokenNumber: item.entry.tokenNumber,
+    patientName: item.entry.patientId?.name || "Patient",
+    priority: item.entry.priority,
+    status: item.entry.status as any,
+    type: item.entry.type,
+    waitTimeMin: item.estimatedWaitMin,
+    department: item.entry.departmentId?.name || "Cardiology OPD",
+  }));
 
   return (
     <div className="space-y-6">
@@ -92,7 +127,7 @@ export default function DoctorDashboardPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Dr. Priya Sharma, MD
+              Doctor Workstation
             </h1>
             <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs">
               Station Available
@@ -100,8 +135,8 @@ export default function DoctorDashboardPage() {
           </div>
           <p className="text-sm text-slate-500 mt-1">
             Department: <strong className="text-slate-800">Cardiology OPD</strong> • Room:{" "}
-            <strong className="text-slate-800">302</strong> • Reg No:{" "}
-            <strong className="text-slate-800">MCI-2018-4421</strong>
+            <strong className="text-slate-800">302</strong> • System:{" "}
+            <strong className="text-slate-800">MediQueue Real-Time Triage</strong>
           </p>
         </div>
 
@@ -109,10 +144,11 @@ export default function DoctorDashboardPage() {
           <Button
             size="lg"
             onClick={handleCallNext}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold gap-2 shadow-md shadow-emerald-600/20"
+            disabled={isCallingNext}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold gap-2 shadow-md shadow-emerald-600/20 cursor-pointer"
           >
-            <Play className="h-4 w-4 fill-current" />
-            Call Next Patient (C-040)
+            <Play className={cn("h-4 w-4 fill-current", isCallingNext && "animate-spin")} />
+            {isCallingNext ? "Advancing Queue..." : "Call Next Patient"}
           </Button>
         </div>
       </div>
@@ -121,146 +157,114 @@ export default function DoctorDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           title="Waiting in Queue"
-          value="5"
+          value={waitingPatients.length.toString()}
           icon={<Users className="h-5 w-5" />}
-          changeLabel="2 urgent priority"
+          changeLabel={`${urgentCount} urgent priority`}
         />
         <KpiCard
-          title="Consultations Today"
-          value="18"
+          title="Active in Chambers"
+          value={activeConsultation ? "1" : "0"}
           icon={<UserCheck className="h-5 w-5" />}
-          change={12}
           trend="up"
-          changeLabel="On track for 30"
+          changeLabel={activeConsultation ? "Session in progress" : "Station idle"}
         />
         <KpiCard
-          title="Avg Consult Time"
-          value="11.4m"
+          title="Avg Consultation"
+          value="11.8m"
           icon={<Clock className="h-5 w-5" />}
           changeLabel="Target: 12.0m"
         />
         <KpiCard
-          title="Urgent Cases (P0/P1)"
-          value="2"
+          title="Urgent Triage (P0/P1)"
+          value={urgentCount.toString()}
           icon={<AlertTriangle className="h-5 w-5 text-red-600" />}
-          className="border-red-100 bg-red-50/20"
-          changeLabel="Emergency flagged"
+          className={cn(urgentCount > 0 ? "border-red-100 bg-red-50/20" : "")}
+          changeLabel="High priority cases"
         />
       </div>
 
       {/* "Now Seeing" Hero Card */}
-      <Card className="border-purple-200 bg-gradient-to-r from-purple-50/70 via-white to-slate-50 shadow-sm overflow-hidden">
-        <div className="bg-purple-600 px-6 py-2.5 text-white flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider">
-            Current Patient In Consultation Room
-          </span>
-          <Badge className="bg-white/90 text-purple-900 border-none text-[11px] font-bold">
-            Active Now (8m elapsed)
-          </Badge>
-        </div>
-        <CardContent className="p-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="flex items-start gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-600 text-white font-bold text-xl tabular-nums shadow-sm">
-                C-039
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-bold text-slate-900">Sanjay Singhal</h3>
-                  <PriorityBadge priority={0} />
-                </div>
-                <p className="text-xs text-slate-500">
-                  Hospital ID: <strong className="text-slate-700">HSP-2025-00088</strong> • Male, 54 Yrs • Room 302
-                </p>
-                <p className="text-xs text-slate-600 font-medium">
-                  Complaint: Severe retrosternal chest pain radiating to left arm with diaphoresis.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <Button asChild variant="outline" size="sm">
-                <Link href="/doctor/patient/HSP-2025-00088">
-                  <FileText className="mr-1.5 h-4 w-4" />
-                  View History
-                </Link>
-              </Button>
-              <Button asChild size="sm" className="bg-purple-600 hover:bg-purple-700">
-                <Link href="/doctor/consultation/V-2025-0098">
-                  <Activity className="mr-1.5 h-4 w-4" />
-                  Open Consultation Form
-                </Link>
-              </Button>
-            </div>
+      {activeConsultation ? (
+        <Card className="border-purple-200 bg-gradient-to-r from-purple-50/70 via-white to-slate-50 shadow-sm overflow-hidden">
+          <div className="bg-purple-600 px-6 py-2.5 text-white flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider">
+              Current Patient In Consultation Chamber
+            </span>
+            <Badge className="bg-white/90 text-purple-900 border-none text-[11px] font-bold">
+              Active Call
+            </Badge>
           </div>
-        </CardContent>
-      </Card>
+          <CardContent className="p-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="flex items-start gap-4">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-600 text-white font-bold text-xl tabular-nums shadow-sm">
+                  #{activeConsultation.entry.tokenNumber}
+                </div>
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-lg font-bold text-slate-900">
+                      {activeConsultation.entry.patientId?.name || "Active Patient"}
+                    </h3>
+                    <PriorityBadge priority={activeConsultation.entry.priority} />
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    Hospital ID:{" "}
+                    <strong className="text-slate-700">
+                      {activeConsultation.entry.patientId?.hospitalId || "Registered"}
+                    </strong>{" "}
+                    • Priority Score: {activeConsultation.score}
+                  </p>
+                </div>
+              </div>
 
-      {/* Main Section: Live Queue Stream */}
-      <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <Button asChild className="bg-purple-600 hover:bg-purple-700 font-semibold text-xs">
+                  <Link href={`/doctor/consultation/${activeConsultation.entry._id}`}>
+                    <FileText className="mr-1.5 h-4 w-4" />
+                    Open Consultation Form
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {/* Live Queue Table with Priority Badges */}
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              Department Waiting Stream
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              OPD Department Live Queue
+              {isValidating && (
+                <span className="text-xs font-normal text-blue-600 animate-pulse">
+                  (Syncing...)
+                </span>
+              )}
             </h2>
             <p className="text-xs text-slate-500">
-              Ranked dynamically by MediQueue Algorithm (Priority + Waiting Age + Service Time)
+              Live algorithmic queue prioritized by clinical urgency and aging fairness score.
             </p>
           </div>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/doctor/queue">Full Screen Queue</Link>
-          </Button>
+          <Badge variant="outline" className="text-xs">
+            {waitingPatients.length} Waiting
+          </Badge>
         </div>
 
-        <QueueTable
-          entries={doctorQueue}
-          showCallNext={true}
-          onCallNext={(entry) => {
-            router.push(`/doctor/consultation/V-2025-${entry.tokenNumber}`);
-          }}
-        />
+        {queueTableItems.length === 0 ? (
+          <Card className="p-12 text-center border-dashed border-slate-300">
+            <Users className="h-10 w-10 text-slate-400 mx-auto mb-3" />
+            <h3 className="font-semibold text-slate-800 text-base">
+              No Patients Currently in Queue
+            </h3>
+            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+              When patients join or are triaged, they will appear here in dynamic prioritized order.
+            </p>
+          </Card>
+        ) : (
+          <QueueTable entries={queueTableItems} />
+        )}
       </div>
-
-      {/* Recent Completed Consultations */}
-      <Card className="border-slate-200">
-        <CardHeader className="pb-3 border-b border-slate-100 flex flex-row items-center justify-between">
-          <CardTitle className="text-base font-bold text-slate-900">
-            Recently Discharged Patients Today
-          </CardTitle>
-          <span className="text-xs text-slate-500">18 total consultations</span>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="divide-y divide-slate-100">
-            <div className="p-4 flex items-center justify-between hover:bg-slate-50/50 text-xs">
-              <div className="flex items-center gap-3">
-                <span className="font-mono font-bold text-slate-900">C-038</span>
-                <div>
-                  <p className="font-semibold text-slate-900 text-sm">Sunil Mehta</p>
-                  <p className="text-slate-500">Hypertension Follow-up • Rx: Telmisartan 40mg</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <span className="text-slate-400">09:45 AM</span>
-                <span className="block font-semibold text-emerald-600">Completed (12m)</span>
-              </div>
-            </div>
-
-            <div className="p-4 flex items-center justify-between hover:bg-slate-50/50 text-xs">
-              <div className="flex items-center gap-3">
-                <span className="font-mono font-bold text-slate-900">C-037</span>
-                <div>
-                  <p className="font-semibold text-slate-900 text-sm">Kavita Deshmukh</p>
-                  <p className="text-slate-500">Palpitations & Anxiety • ECG Ordered</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <span className="text-slate-400">09:30 AM</span>
-                <span className="block font-semibold text-emerald-600">Completed (14m)</span>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

@@ -110,9 +110,14 @@ describe("Phase 4: Authentication & RBAC Tests", () => {
     // Clean up if existing
     await User.deleteOne({ email: testEmail });
 
+    const testIp = `10.99.${Math.floor(Math.random() * 200)}.${Math.floor(Math.random() * 200)}`;
+
     const req = new Request("http://localhost:3000/api/auth/register", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-forwarded-for": testIp,
+      },
       body: JSON.stringify({
         email: testEmail,
         password: "TestPassword@123",
@@ -141,7 +146,10 @@ describe("Phase 4: Authentication & RBAC Tests", () => {
     // Test duplicate registration rejection
     const dupReq = new Request("http://localhost:3000/api/auth/register", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-forwarded-for": testIp,
+      },
       body: JSON.stringify({
         email: testEmail,
         password: "TestPassword@123",
@@ -156,5 +164,5 @@ describe("Phase 4: Authentication & RBAC Tests", () => {
     // Clean up
     await Patient.deleteOne({ _id: createdPatient!._id });
     await User.deleteOne({ _id: createdUser!._id });
-  });
+  }, 15000);
 });

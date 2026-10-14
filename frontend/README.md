@@ -72,10 +72,29 @@ frontend/
 - [x] Phase 4: Authentication & RBAC (NextAuth v5, Credentials provider, bcrypt-12, JWT 24h, route guard middleware, RBAC helpers)
 - [x] Phase 5: Core Services (Queue engine scoring, aging fairness, no-show reaper, atomic claim CAS, wait estimator, token generator, audit logger, report manager)
 - [x] Phase 6: API Routes (RESTful handlers, Zod boundary validation, Upstash/memory rate limiting, HIPAA audit trail, RBAC route protection)
-- [ ] Phase 7: Wire UI to Backend
+- [x] Phase 7: Wire UI to Backend (SWR client polling 5s, real mutations, toast alerts, end-to-end clinical workflow wiring)
 - [ ] Phase 8: Polish & Security
 - [ ] Phase 9: Simulator & Evaluation
 - [ ] Phase 10: Final Verification
+
+## Frontend & Backend Integration (Phase 7)
+- **Data Fetching Engine**: SWR client-side data fetching with automated polling (`refreshInterval: 5000` ms) for live queue progression and state synchronization.
+- **Shared SWR Fetcher**: `lib/utils/fetcher.ts` providing typed error handling and throwing descriptive `FetchError` instances with response status and details.
+- **Patient Portal Integration**:
+  - `app/patient/dashboard/page.tsx`: Dynamically retrieves active queue entry (`myEntry`), live position rank, and department wait times via `/api/queue`; fetches patient identity and recent visits/reports via `/api/patients/me`; includes interactive "Join OPD Queue" dialog posting to `/api/queue/join`.
+  - `app/patient/queue/page.tsx`: 5-stage responsive stepper (`Registered` $\rightarrow$ `Waiting` $\rightarrow$ `Called` $\rightarrow$ `In Consultation` $\rightarrow$ `Done`) dynamically reflecting live status; real-time queue table with "YOU" current user highlighting and priority indicators.
+  - `app/patient/history/page.tsx`: Chronological timeline of clinical records from `/api/patients/me`; expandable visit cards surfacing physician observations, assessment, multi-item prescriptions, and diagnostic test orders.
+  - `app/patient/reports/page.tsx`: Categorized diagnostic reports grid (All, Blood Work, ECG, X-Ray, MRI, Other) with secure Cloudinary asset view and download links.
+- **Doctor Workstation Integration**:
+  - `app/doctor/dashboard/page.tsx`: Live queue monitor for doctor's department; "Call Next Patient" action calling `POST /api/queue/next`, updating doctor status to `busy`, and automatically routing to the consultation workstation.
+  - `app/doctor/patient/[id]/page.tsx`: Complete electronic medical record (EMR) view with tabs for clinical timeline, prescriptions, diagnostic reports, and demographics.
+  - `app/doctor/consultation/[visitId]/page.tsx`: Full clinical documentation workstation; dynamic prescription row builder and diagnostic test orders; submits to `POST /api/queue/[id]/complete`, transitions queue entry to `done`, frees doctor to `available`, and redirects to dashboard.
+- **Hospital Administration Integration**:
+  - `app/admin/dashboard/page.tsx`: Real-time KPI cards, hourly arrival distribution heatmap, department triage load, physician shift utilization, and live multi-department queue monitor.
+  - `app/admin/analytics/page.tsx`: Empirical evaluation dashboard comparing FIFO vs. MediQueue Optimized scheduling across mean wait, P90 wait, abandonment rate, and Gini fairness index.
+  - `app/admin/doctors/page.tsx`: Directory of hospital physicians with instant availability toggles via `PATCH /api/doctors`.
+  - `app/admin/departments/page.tsx`: Department catalog with active queue depths and new department creation dialog posting to `POST /api/departments`.
+  - `app/admin/queue/page.tsx`: Central queue dispatcher with multi-department filtering and triage scores.
 
 ## API Routes & Security Layer (Phase 6)
 - **Rate Limiting**:

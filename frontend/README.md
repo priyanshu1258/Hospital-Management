@@ -71,11 +71,27 @@ frontend/
 - [x] Phase 3: Database Layer (Mongoose connection cache, 9 indexed models, comprehensive seed dataset, integration tests)
 - [x] Phase 4: Authentication & RBAC (NextAuth v5, Credentials provider, bcrypt-12, JWT 24h, route guard middleware, RBAC helpers)
 - [x] Phase 5: Core Services (Queue engine scoring, aging fairness, no-show reaper, atomic claim CAS, wait estimator, token generator, audit logger, report manager)
-- [ ] Phase 6: API Routes
+- [x] Phase 6: API Routes (RESTful handlers, Zod boundary validation, Upstash/memory rate limiting, HIPAA audit trail, RBAC route protection)
 - [ ] Phase 7: Wire UI to Backend
 - [ ] Phase 8: Polish & Security
 - [ ] Phase 9: Simulator & Evaluation
 - [ ] Phase 10: Final Verification
+
+## API Routes & Security Layer (Phase 6)
+- **Rate Limiting**:
+  - `/api/auth/register`: 5 requests per 15 minutes per IP address.
+  - `/api/queue/join`: 10 requests per minute per authenticated user.
+  - Dual-mode architecture: Uses Upstash Redis sliding window in production, with an in-memory sliding window fallback for local testing and offline execution.
+- **RESTful Endpoints & RBAC Protection**:
+  - `POST /api/queue/join`: Enforces patient authentication; strictly restricts $P_0$ (STAT) and $P_1$ (Urgent) priority assignment to administrative staff; atomically generates monotonic daily tokens and computes real-time wait estimates.
+  - `GET /api/queue`: Evaluates dynamic queue snapshots, reaps idling no-shows, and surfaces patient-specific queue entries.
+  - `POST /api/queue/next`: Doctor-only endpoint using atomic compare-and-swap (CAS) to pull the next top-scored patient, transition entry status to `called`, set doctor to `busy`, and return clinical history.
+  - `POST /api/queue/[id]/complete`: Doctor-only endpoint verifying provider ownership; creates comprehensive clinical `Visit` document with prescriptions and diagnostic requisitions; transitions queue entry to `done` and frees doctor status to `available`.
+  - `POST /api/patients`: Clinical staff endpoint generating unique atomic hospital IDs (`HSP-YYYY-NNNNNN`) and linked user profiles.
+  - `GET /api/patients/[id]`: HIPAA-compliant patient record endpoint with chronological visits and diagnostic reports; strictly enforces patient isolation (403 Forbidden for cross-patient access) and records a mandatory `VIEW_RECORD` audit log entry on every read.
+  - `POST /api/reports`: Doctor/admin diagnostic upload accepting PDF, JPEG, and PNG (<10MB), rejecting DICOM assets, and dispatching to Cloudinary with metadata logging.
+  - `GET /api/analytics`: Admin aggregation pipeline calculating 24-hour peak arrivals, department workload distribution, doctor shift utilization rates, average wait times, consultation durations, abandonment percentages, and FIFO vs. Optimized fairness comparisons.
+  - `GET`/`POST /api/departments` & `GET`/`PATCH /api/doctors` & `GET /api/visits`: CRUD endpoints powering administration and clinical staff operations.
 
 ## Core Algorithmic Architecture (Phase 5)
 - **Scoring Function**:

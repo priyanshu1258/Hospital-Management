@@ -44,6 +44,12 @@ export class ValidationError extends AppError {
   }
 }
 
+export class TooManyRequestsError extends AppError {
+  constructor(message: string = "Too many requests. Please try again later.") {
+    super(message, 429);
+  }
+}
+
 export function handleApiError(error: unknown): NextResponse {
   console.error("[API Error]", error);
 

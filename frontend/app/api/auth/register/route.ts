@@ -5,9 +5,15 @@ import { connectToDatabase } from "@/lib/db/connect";
 import { User, Patient, Doctor, Department, Counter } from "@/lib/db/models";
 import { registerSchema } from "@/lib/validators/auth";
 import { handleApiError, ConflictError, ValidationError } from "@/lib/utils/errors";
+import { rateLimitRegister, getClientIp } from "@/lib/rateLimit";
+import { logAccess } from "@/lib/services/auditService";
 
 export async function POST(req: NextRequest) {
   try {
+    // 5 per 15 min per IP rate limit
+    const clientIp = getClientIp(req.headers);
+    await rateLimitRegister(clientIp);
+
     const body = await req.json();
     const parsed = registerSchema.safeParse(body);
 
@@ -92,6 +98,15 @@ export async function POST(req: NextRequest) {
         status: "available",
       });
     }
+
+    await logAccess(
+      user._id,
+      "USER_REGISTER",
+      "User",
+      user._id.toString(),
+      req,
+      { role: user.role, email: user.email }
+    );
 
     return NextResponse.json(
       {

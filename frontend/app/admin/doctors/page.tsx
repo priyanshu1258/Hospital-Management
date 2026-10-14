@@ -19,6 +19,14 @@ import {
   Filter,
   RefreshCw,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 interface DoctorDoc {
@@ -43,7 +51,17 @@ export default function AdminDoctorsPage() {
   const { data, mutate, isLoading } = useSWR<DoctorsResponse>("/api/doctors", fetcher);
   const doctors = data?.doctors || [];
 
-  const handleToggleStatus = async (doctorId: string, newStatus: "available" | "busy" | "offline") => {
+  const [pendingOffline, setPendingOffline] = React.useState<{ id: string; name: string } | null>(null);
+
+  const confirmToggleStatus = (doctorId: string, doctorName: string, newStatus: "available" | "busy" | "offline") => {
+    if (newStatus === "offline") {
+      setPendingOffline({ id: doctorId, name: doctorName });
+    } else {
+      executeToggleStatus(doctorId, newStatus);
+    }
+  };
+
+  const executeToggleStatus = async (doctorId: string, newStatus: "available" | "busy" | "offline") => {
     try {
       const res = await fetch("/api/doctors", {
         method: "PATCH",
@@ -65,6 +83,7 @@ export default function AdminDoctorsPage() {
         variant: "success",
       });
 
+      setPendingOffline(null);
       await mutate();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error updating status";
@@ -233,7 +252,7 @@ export default function AdminDoctorsPage() {
                       "h-7 text-[11px] px-2",
                       doc.status === "available" && "bg-emerald-600 hover:bg-emerald-700 text-white"
                     )}
-                    onClick={() => handleToggleStatus(doc._id, "available")}
+                    onClick={() => confirmToggleStatus(doc._id, doc.userId?.name || "Doctor", "available")}
                   >
                     Available
                   </Button>
@@ -244,15 +263,15 @@ export default function AdminDoctorsPage() {
                       "h-7 text-[11px] px-2",
                       doc.status === "busy" && "bg-amber-600 hover:bg-amber-700 text-white"
                     )}
-                    onClick={() => handleToggleStatus(doc._id, "busy")}
+                    onClick={() => confirmToggleStatus(doc._id, doc.userId?.name || "Doctor", "busy")}
                   >
                     Busy
                   </Button>
                   <Button
                     size="sm"
                     variant={doc.status === "offline" ? "default" : "outline"}
-                    className="h-7 text-[11px] px-2"
-                    onClick={() => handleToggleStatus(doc._id, "offline")}
+                    className="h-7 text-[11px] px-2 text-red-600 hover:text-red-700"
+                    onClick={() => confirmToggleStatus(doc._id, doc.userId?.name || "Doctor", "offline")}
                   >
                     Offline
                   </Button>
@@ -262,6 +281,35 @@ export default function AdminDoctorsPage() {
           ))}
         </div>
       )}
+
+      {/* Destructive Action Confirmation Dialog */}
+      <Dialog open={pendingOffline !== null} onOpenChange={(open) => !open && setPendingOffline(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-red-600">Take Physician Offline?</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to transition <strong className="text-slate-900">{pendingOffline?.name}</strong> to Offline status?
+              They will be unassigned from live consultation dispatcher and waiting patients will be redirected to other available providers.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4 gap-2">
+            <Button variant="outline" onClick={() => setPendingOffline(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              className="bg-red-600 hover:bg-red-700 text-white"
+              onClick={() => {
+                if (pendingOffline) {
+                  executeToggleStatus(pendingOffline.id, "offline");
+                }
+              }}
+            >
+              Confirm Offline
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -49,6 +49,20 @@ export async function GET(req: NextRequest) {
       .populate("uploadedBy", "name email role")
       .lean();
 
+    // Audit log: Report records read
+    await logAccess(
+      session.user.id,
+      "VIEW_RECORD",
+      "Report",
+      patientId || "bulk",
+      req,
+      {
+        count: reports.length,
+        type: type || "all",
+        accessedByRole: session.user.role,
+      }
+    );
+
     return NextResponse.json({ reports });
   } catch (error) {
     return handleApiError(error);

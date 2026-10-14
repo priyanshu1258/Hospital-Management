@@ -17,6 +17,14 @@ export async function fetcher<T = any>(
   const res = await fetch(url, init);
 
   if (!res.ok) {
+    // Session expiry handling: automatically redirect to login when unauthenticated
+    if (res.status === 401 && typeof window !== "undefined") {
+      if (!window.location.pathname.startsWith("/login")) {
+        const callback = encodeURIComponent(window.location.pathname);
+        window.location.href = `/login?error=SessionExpired&callbackUrl=${callback}`;
+      }
+    }
+
     let errorData: any = null;
     try {
       errorData = await res.json();

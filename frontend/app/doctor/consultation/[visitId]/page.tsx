@@ -10,6 +10,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   Stethoscope,
   Plus,
   Trash2,
@@ -91,6 +99,7 @@ export default function DoctorConsultationPage() {
   const [newTestName, setNewTestName] = React.useState("");
   const [newTestUrgency, setNewTestUrgency] = React.useState<"Routine" | "Urgent" | "STAT">("Routine");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = React.useState(false);
 
   const addPrescriptionRow = () => {
     setPrescriptions((prev) => [
@@ -224,11 +233,21 @@ export default function DoctorConsultationPage() {
           <Button
             size="sm"
             disabled={isSubmitting}
-            onClick={handleCompleteConsultation}
+            onClick={() => {
+              if (!diagnosis.trim()) {
+                toast({
+                  title: "Validation Error",
+                  description: "Clinical diagnosis is required before finalizing consultation.",
+                  variant: "warning",
+                });
+                return;
+              }
+              setIsConfirmOpen(true);
+            }}
             className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold gap-1.5"
           >
             <CheckCircle2 className="h-4 w-4" />
-            {isSubmitting ? "Finalizing..." : "Complete & Discharge"}
+            Complete & Discharge
           </Button>
         </div>
       </div>
@@ -525,6 +544,54 @@ export default function DoctorConsultationPage() {
           </Card>
         </div>
       </div>
+
+      {/* Confirmation Dialog before Final Discharge */}
+      <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-slate-900 flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+              Finalize Encounter & Discharge Patient?
+            </DialogTitle>
+            <DialogDescription className="space-y-2 pt-2">
+              <p>
+                You are about to complete the clinical consultation for{" "}
+                <strong className="text-slate-900">Ravi Kumar</strong>.
+              </p>
+              <div className="rounded-lg bg-slate-50 p-3 border border-slate-200 text-xs text-slate-700 space-y-1">
+                <p>
+                  <strong>Diagnosis:</strong> {diagnosis}
+                </p>
+                <p>
+                  <strong>Prescriptions:</strong>{" "}
+                  {prescriptions.filter((p) => p.drug.trim()).length} medications prescribed
+                </p>
+                <p>
+                  <strong>Diagnostic Orders:</strong> {tests.length} tests requested
+                </p>
+              </div>
+              <p className="text-xs text-slate-500">
+                This will record the visit in the patient electronic history, mark token as Done, and return your station status to Available.
+              </p>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4 gap-2">
+            <Button variant="outline" onClick={() => setIsConfirmOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+              disabled={isSubmitting}
+              onClick={() => {
+                setIsConfirmOpen(false);
+                handleCompleteConsultation();
+              }}
+            >
+              {isSubmitting ? "Finalizing..." : "Confirm & Discharge"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

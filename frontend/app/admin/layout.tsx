@@ -39,6 +39,8 @@ const adminNavItems = [
   },
 ];
 
+import { DemoBanner } from "@/components/common/DemoBanner";
+
 export default function AdminLayout({
   children,
 }: {
@@ -56,6 +58,7 @@ export default function AdminLayout({
           pageTitle="Administrative Console"
           navItems={adminNavItems}
         />
+        <DemoBanner />
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>

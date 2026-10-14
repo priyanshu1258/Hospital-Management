@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { connectToDatabase } from "@/lib/db/connect";
 import { Visit, Patient } from "@/lib/db/models";
 import { requireAuth } from "@/lib/auth/rbac";
+import { logAccess } from "@/lib/services/auditService";
 import { handleApiError, ForbiddenError } from "@/lib/utils/errors";
 
 export async function GET(req: NextRequest) {
@@ -36,6 +37,20 @@ export async function GET(req: NextRequest) {
       .populate("departmentId", "name code")
       .populate("patientId", "name hospitalId gender dob")
       .lean();
+
+    // Audit log: Patient visit history read
+    await logAccess(
+      session.user.id,
+      "VIEW_RECORD",
+      "Visit",
+      patientId || (doctorId ? `doctor:${doctorId}` : "bulk"),
+      req,
+      {
+        count: visits.length,
+        accessedByRole: session.user.role,
+        patientId,
+      }
+    );
 
     return NextResponse.json({ visits });
   } catch (error) {

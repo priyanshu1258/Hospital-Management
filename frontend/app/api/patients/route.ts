@@ -5,7 +5,7 @@ import { Patient, User, Counter } from "@/lib/db/models";
 import { requireRole } from "@/lib/auth/rbac";
 import { createPatientSchema } from "@/lib/validators/patient";
 import { logAccess } from "@/lib/services/auditService";
-import { handleApiError, ValidationError } from "@/lib/utils/errors";
+import { handleApiError, ValidationError, ConflictError } from "@/lib/utils/errors";
 
 export async function GET(req: NextRequest) {
   try {
@@ -61,14 +61,23 @@ export async function POST(req: NextRequest) {
       { new: true, upsert: true }
     );
 
-    const hospitalId = `HSP-${year}-${String(counter.seq).padStart(6, "0")}`;
+    const seq = counter?.seq || 1;
+    const hospitalId = `HSP-${year}-${String(seq).padStart(6, "0")}`;
 
     // Ensure a User account exists or is generated for this patient
+    const userEmail = parsed.data.email?.trim();
     const email =
-      parsed.data.email?.trim() ||
+      userEmail ||
       `${hospitalId.toLowerCase().replace(/[^a-z0-9]/g, "")}@patient.hospital.test`;
 
     let user = await User.findOne({ email });
+    if (user && userEmail) {
+      const existingPatient = await Patient.findOne({ userId: user._id });
+      if (existingPatient) {
+        throw new ConflictError("A patient with this email address already exists");
+      }
+    }
+
     if (!user) {
       const passwordHash = await bcrypt.hash("Patient@123", 12);
       user = await User.create({
@@ -85,7 +94,7 @@ export async function POST(req: NextRequest) {
       hospitalId,
       name: parsed.data.name,
       dob: parsed.data.dob || "1995-01-01",
-      gender: parsed.data.gender,
+      gender: (parsed.data.gender || "male").toLowerCase(),
       phone: parsed.data.phone,
       address: parsed.data.address || "Not specified",
       emergencyContact: parsed.data.emergencyContact || parsed.data.phone,

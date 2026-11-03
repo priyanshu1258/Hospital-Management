@@ -53,7 +53,8 @@ export async function POST(req: NextRequest) {
         { new: true, upsert: true }
       );
 
-      const hospitalId = `HSP-${currentYear}-${String(counter.seq).padStart(6, "0")}`;
+      const seq = counter?.seq || 1;
+      const hospitalId = `HSP-${currentYear}-${String(seq).padStart(6, "0")}`;
 
       await Patient.create({
         userId: user._id,
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
         abhaRef: parsed.data.abhaRef?.trim() || undefined,
         name,
         dob: parsed.data.dob || "1995-01-01",
-        gender: parsed.data.gender || "male",
+        gender: (parsed.data.gender || "male").toLowerCase(),
         address: parsed.data.address || "Not specified",
         emergencyContact: parsed.data.emergencyContact || phone,
       });
@@ -76,12 +77,24 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Department can be an ObjectId or department Code
+      // Department can be an ObjectId, Code, or Name
       let departmentDoc = null;
       if (mongoose.Types.ObjectId.isValid(departmentId)) {
         departmentDoc = await Department.findById(departmentId);
-      } else {
-        departmentDoc = await Department.findOne({ code: departmentId.toUpperCase() });
+      }
+      if (!departmentDoc) {
+        departmentDoc = await Department.findOne({
+          $or: [
+            { code: departmentId.toUpperCase() },
+            { name: { $regex: new RegExp(`^${departmentId}$`, "i") } },
+          ],
+        });
+      }
+      if (!departmentDoc) {
+        // Fallback to active department if specific code not found
+        departmentDoc =
+          (await Department.findOne({ isActive: true })) ||
+          (await Department.findOne({}));
       }
 
       if (!departmentDoc) {

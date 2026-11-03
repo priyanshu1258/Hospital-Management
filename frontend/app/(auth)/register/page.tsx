@@ -24,9 +24,30 @@ export default function RegisterPage() {
   // Doctor-specific fields
   const [specialization, setSpecialization] = React.useState("Cardiology");
   const [registrationNo, setRegistrationNo] = React.useState("MCI-2025-9876");
+  const [departmentId, setDepartmentId] = React.useState("CARD");
+  const [departments, setDepartments] = React.useState<Array<{ _id: string; name: string; code: string }>>([
+    { _id: "CARD", code: "CARD", name: "Cardiology" },
+    { _id: "NEUR", code: "NEUR", name: "Neurology" },
+    { _id: "ORTH", code: "ORTH", name: "Orthopedics" },
+    { _id: "GENM", code: "GENM", name: "General Medicine" },
+  ]);
+
+  React.useEffect(() => {
+    fetch("/api/departments")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.departments && data.departments.length > 0) {
+          setDepartments(data.departments);
+          if (!data.departments.some((d: any) => d.code === departmentId)) {
+            setDepartmentId(data.departments[0].code);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Patient-specific fields
-  const [gender, setGender] = React.useState("Male");
+  const [gender, setGender] = React.useState("male");
   const [dob, setDob] = React.useState("1995-05-15");
 
   const [isLoading, setIsLoading] = React.useState(false);
@@ -50,16 +71,9 @@ export default function RegisterPage() {
         payload.dob = dob;
         payload.gender = gender.toLowerCase();
       } else if (role === "doctor") {
-        payload.specialization = specialization;
-        payload.registrationNo = registrationNo;
-        payload.departmentId =
-          specialization === "Cardiology"
-            ? "CARD"
-            : specialization === "Neurology"
-            ? "NEUR"
-            : specialization === "Orthopedics"
-            ? "ORTH"
-            : "GENM";
+        payload.specialization = specialization.trim();
+        payload.registrationNo = registrationNo.trim();
+        payload.departmentId = departmentId;
       }
 
       const res = await fetch("/api/auth/register", {
@@ -258,26 +272,43 @@ export default function RegisterPage() {
 
           {/* Doctor-Specific Fields */}
           {role === "doctor" && (
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="spec">Specialization</Label>
-                <Input
-                  id="spec"
-                  value={specialization}
-                  onChange={(e) => setSpecialization(e.target.value)}
-                  placeholder="Cardiology / Neurology"
-                  required
-                />
+                <Label htmlFor="dept">Clinical Department</Label>
+                <select
+                  id="dept"
+                  value={departmentId}
+                  onChange={(e) => setDepartmentId(e.target.value)}
+                  className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                >
+                  {departments.map((dept) => (
+                    <option key={dept.code || dept._id} value={dept.code || dept._id}>
+                      {dept.name} ({dept.code})
+                    </option>
+                  ))}
+                </select>
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="reg">MCI Registration Number</Label>
-                <Input
-                  id="reg"
-                  value={registrationNo}
-                  onChange={(e) => setRegistrationNo(e.target.value)}
-                  placeholder="MCI-12345"
-                  required
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="spec">Specialization</Label>
+                  <Input
+                    id="spec"
+                    value={specialization}
+                    onChange={(e) => setSpecialization(e.target.value)}
+                    placeholder="e.g. Interventional Cardiology"
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg">MCI Registration Number</Label>
+                  <Input
+                    id="reg"
+                    value={registrationNo}
+                    onChange={(e) => setRegistrationNo(e.target.value)}
+                    placeholder="e.g. MCI-2025-9876"
+                    required
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -297,13 +328,17 @@ export default function RegisterPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="gender">Gender</Label>
-                <Input
+                <select
                   id="gender"
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  placeholder="Male / Female / Other"
+                  className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                   required
-                />
+                >
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                </select>
               </div>
             </div>
           )}

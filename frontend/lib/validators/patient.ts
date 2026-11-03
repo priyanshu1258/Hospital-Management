@@ -6,7 +6,11 @@ export const createPatientSchema = z.object({
   email: z.string().email("Invalid email address").optional().or(z.literal("")),
   phone: z.string().min(5, "Valid phone number required"),
   dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date of birth must be YYYY-MM-DD").optional().or(z.literal("")),
-  gender: z.enum(["male", "female", "other"]).default("male"),
+  gender: z
+    .preprocess(
+      (val) => (typeof val === "string" ? val.trim().toLowerCase() : val),
+      z.enum(["male", "female", "other"]).default("male")
+    ),
   address: z
     .string()
     .optional()

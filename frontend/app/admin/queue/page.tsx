@@ -14,10 +14,23 @@ import {
   Clock,
   AlertTriangle,
   UserCheck,
+  UserPlus,
   Shield,
   Filter,
   RefreshCw,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 interface MultiDeptQueueResponse {
@@ -62,6 +75,66 @@ export default function AdminQueuePage() {
     (e) => e.entry.priority === 0 || e.entry.priority === 1
   ).length;
 
+  const { toast } = useToast();
+  const [isPatientModalOpen, setIsPatientModalOpen] = React.useState(false);
+  const [isRegisteringPatient, setIsRegisteringPatient] = React.useState(false);
+  const [ptName, setPtName] = React.useState("");
+  const [ptPhone, setPtPhone] = React.useState("");
+  const [ptEmail, setPtEmail] = React.useState("");
+  const [ptDob, setPtDob] = React.useState("1995-01-01");
+  const [ptGender, setPtGender] = React.useState("male");
+  const [ptAddress, setPtAddress] = React.useState("");
+  const [ptEmergency, setPtEmergency] = React.useState("");
+  const [ptAbha, setPtAbha] = React.useState("");
+
+  const handleRegisterPatient = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsRegisteringPatient(true);
+    try {
+      const res = await fetch("/api/patients", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: ptName.trim(),
+          phone: ptPhone.trim(),
+          email: ptEmail.trim() || undefined,
+          dob: ptDob,
+          gender: ptGender,
+          address: ptAddress.trim() || undefined,
+          emergencyContact: ptEmergency.trim() || undefined,
+          abhaRef: ptAbha.trim() || undefined,
+        }),
+      });
+
+      const resData = await res.json();
+      if (!res.ok) {
+        throw new Error(resData.error || "Failed to register patient");
+      }
+
+      toast({
+        title: "Patient Registered",
+        description: `${resData.patient.name} registered with Hospital ID: ${resData.patient.hospitalId}`,
+        variant: "success",
+      });
+
+      setIsPatientModalOpen(false);
+      setPtName("");
+      setPtPhone("");
+      setPtEmail("");
+      setPtAddress("");
+      setPtEmergency("");
+      setPtAbha("");
+    } catch (err: unknown) {
+      toast({
+        title: "Registration Failed",
+        description: err instanceof Error ? err.message : "Error registering patient",
+        variant: "error",
+      });
+    } finally {
+      setIsRegisteringPatient(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -85,6 +158,127 @@ export default function AdminQueuePage() {
             <RefreshCw className="h-4 w-4" />
             Refresh
           </Button>
+
+          <Dialog open={isPatientModalOpen} onOpenChange={setIsPatientModalOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5 cursor-pointer">
+                <UserPlus className="h-4 w-4" />
+                Register Patient
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+              <form onSubmit={handleRegisterPatient}>
+                <DialogHeader>
+                  <DialogTitle>Register Walk-in Patient</DialogTitle>
+                  <DialogDescription>
+                    Create an official hospital patient profile and generate an atomic sequential Hospital ID.
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="space-y-3.5 py-4">
+                  <div className="space-y-1">
+                    <Label htmlFor="pt-name">Full Name *</Label>
+                    <Input
+                      id="pt-name"
+                      placeholder="e.g. Ramesh Chandra"
+                      value={ptName}
+                      onChange={(e) => setPtName(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="pt-phone">Phone Number *</Label>
+                      <Input
+                        id="pt-phone"
+                        type="tel"
+                        placeholder="9876543210"
+                        value={ptPhone}
+                        onChange={(e) => setPtPhone(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="pt-email">Email Address</Label>
+                      <Input
+                        id="pt-email"
+                        type="email"
+                        placeholder="optional@test.com"
+                        value={ptEmail}
+                        onChange={(e) => setPtEmail(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="pt-dob">Date of Birth</Label>
+                      <Input
+                        id="pt-dob"
+                        type="date"
+                        value={ptDob}
+                        onChange={(e) => setPtDob(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="pt-gender">Gender</Label>
+                      <select
+                        id="pt-gender"
+                        value={ptGender}
+                        onChange={(e) => setPtGender(e.target.value)}
+                        className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                      >
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label htmlFor="pt-address">Residential Address</Label>
+                    <Input
+                      id="pt-address"
+                      placeholder="e.g. 14 MG Road, Bengaluru"
+                      value={ptAddress}
+                      onChange={(e) => setPtAddress(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="pt-emg">Emergency Contact</Label>
+                      <Input
+                        id="pt-emg"
+                        placeholder="Relative / Phone"
+                        value={ptEmergency}
+                        onChange={(e) => setPtEmergency(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="pt-abha">ABHA Health ID</Label>
+                      <Input
+                        id="pt-abha"
+                        placeholder="XX-XXXX-XXXX-XXXX"
+                        value={ptAbha}
+                        onChange={(e) => setPtAbha(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <DialogFooter className="gap-2">
+                  <Button type="button" variant="outline" onClick={() => setIsPatientModalOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={isRegisteringPatient} className="bg-blue-600 hover:bg-blue-700 text-white">
+                    {isRegisteringPatient ? "Registering..." : "Save Patient"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 

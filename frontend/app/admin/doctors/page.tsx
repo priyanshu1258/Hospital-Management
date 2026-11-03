@@ -26,7 +26,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 interface DoctorDoc {
@@ -52,6 +54,71 @@ export default function AdminDoctorsPage() {
   const doctors = data?.doctors || [];
 
   const [pendingOffline, setPendingOffline] = React.useState<{ id: string; name: string } | null>(null);
+
+  // New Doctor creation modal state
+  const [isCreateOpen, setIsCreateOpen] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [docName, setDocName] = React.useState("");
+  const [docEmail, setDocEmail] = React.useState("");
+  const [docPhone, setDocPhone] = React.useState("");
+  const [docPassword, setDocPassword] = React.useState("Doctor@123");
+  const [docDeptId, setDocDeptId] = React.useState("CARD");
+  const [docSpec, setDocSpec] = React.useState("");
+  const [docRegNo, setDocRegNo] = React.useState("");
+  const [docAvgMin, setDocAvgMin] = React.useState(12);
+
+  const { data: deptData } = useSWR<{
+    departments: Array<{ _id: string; name: string; code: string; avgConsultationMin: number }>;
+  }>("/api/departments", fetcher);
+  const departments = deptData?.departments || [];
+
+  const handleCreateDoctor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/doctors", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: docName.trim(),
+          email: docEmail.trim().toLowerCase(),
+          phone: docPhone.trim(),
+          password: docPassword || "Doctor@123",
+          departmentId: docDeptId,
+          specialization: docSpec.trim(),
+          registrationNo: docRegNo.trim(),
+          avgConsultationMin: Number(docAvgMin) || 12,
+        }),
+      });
+
+      const resData = await res.json();
+      if (!res.ok) {
+        throw new Error(resData.error || "Failed to create doctor");
+      }
+
+      toast({
+        title: "Physician Enrolled",
+        description: `Dr. ${docName} successfully stored in MongoDB database.`,
+        variant: "success",
+      });
+
+      setIsCreateOpen(false);
+      setDocName("");
+      setDocEmail("");
+      setDocPhone("");
+      setDocSpec("");
+      setDocRegNo("");
+      await mutate();
+    } catch (err: unknown) {
+      toast({
+        title: "Enrollment Failed",
+        description: err instanceof Error ? err.message : "Error creating doctor",
+        variant: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const confirmToggleStatus = (doctorId: string, doctorName: string, newStatus: "available" | "busy" | "offline") => {
     if (newStatus === "offline") {
@@ -128,10 +195,150 @@ export default function AdminDoctorsPage() {
           </p>
         </div>
 
-        <Button variant="outline" size="sm" onClick={() => mutate()} className="gap-1.5">
-          <RefreshCw className="h-4 w-4" />
-          Refresh
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => mutate()} className="gap-1.5">
+            <RefreshCw className="h-4 w-4" />
+            Refresh
+          </Button>
+
+          <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5 cursor-pointer">
+                <Plus className="h-4 w-4" />
+                Add Physician
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+              <form onSubmit={handleCreateDoctor}>
+                <DialogHeader>
+                  <DialogTitle>Enroll New Physician</DialogTitle>
+                  <DialogDescription>
+                    Add a new doctor to the clinical roster and assign them to an active OPD department.
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="space-y-3.5 py-4">
+                  <div className="space-y-1">
+                    <Label htmlFor="doc-name">Full Name *</Label>
+                    <Input
+                      id="doc-name"
+                      placeholder="Dr. Sunita Rao"
+                      value={docName}
+                      onChange={(e) => setDocName(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="doc-email">Email Address *</Label>
+                      <Input
+                        id="doc-email"
+                        type="email"
+                        placeholder="s.rao@hospital.test"
+                        value={docEmail}
+                        onChange={(e) => setDocEmail(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="doc-phone">Phone Number *</Label>
+                      <Input
+                        id="doc-phone"
+                        type="tel"
+                        placeholder="9876543210"
+                        value={docPhone}
+                        onChange={(e) => setDocPhone(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label htmlFor="doc-dept">Clinical Department *</Label>
+                    <select
+                      id="doc-dept"
+                      value={docDeptId}
+                      onChange={(e) => setDocDeptId(e.target.value)}
+                      className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                    >
+                      {departments.length > 0 ? (
+                        departments.map((d) => (
+                          <option key={d._id} value={d._id}>
+                            {d.name} ({d.code})
+                          </option>
+                        ))
+                      ) : (
+                        <>
+                          <option value="CARD">Cardiology (CARD)</option>
+                          <option value="NEUR">Neurology (NEUR)</option>
+                          <option value="ORTH">Orthopedics (ORTH)</option>
+                          <option value="GENM">General Medicine (GENM)</option>
+                        </>
+                      )}
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="doc-spec">Specialization *</Label>
+                      <Input
+                        id="doc-spec"
+                        placeholder="e.g. Echocardiography"
+                        value={docSpec}
+                        onChange={(e) => setDocSpec(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="doc-reg">MCI Reg. Number *</Label>
+                      <Input
+                        id="doc-reg"
+                        placeholder="MCI-2025-1102"
+                        value={docRegNo}
+                        onChange={(e) => setDocRegNo(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="doc-pass">Password</Label>
+                      <Input
+                        id="doc-pass"
+                        type="password"
+                        placeholder="Doctor@123"
+                        value={docPassword}
+                        onChange={(e) => setDocPassword(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="doc-avg">Avg Consult (min)</Label>
+                      <Input
+                        id="doc-avg"
+                        type="number"
+                        min={5}
+                        max={120}
+                        value={docAvgMin}
+                        onChange={(e) => setDocAvgMin(Number(e.target.value))}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <DialogFooter className="gap-2">
+                  <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={isSubmitting} className="bg-blue-600 hover:bg-blue-700 text-white">
+                    {isSubmitting ? "Enrolling..." : "Enroll Doctor"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}

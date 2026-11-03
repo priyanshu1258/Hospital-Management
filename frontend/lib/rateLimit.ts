@@ -82,11 +82,21 @@ export const queueJoinLimiter = redis
   : new MemoryRatelimit(10, 60 * 1000);
 
 export async function rateLimitRegister(ip: string) {
-  const result = await registerLimiter.limit(`register_${ip}`);
-  if (!result.success) {
-    throw new TooManyRequestsError("Too many registration attempts. Please try again after 15 minutes.");
+  // Allow localhost (development / local machine) to not be blocked by 5 requests per 15 min
+  if (ip === "127.0.0.1" || ip === "::1" || ip === "localhost") {
+    return { success: true, limit: 1000, remaining: 1000, reset: Date.now() + 60000 };
   }
-  return result;
+  try {
+    const result = await registerLimiter.limit(`register_${ip}`);
+    if (!result.success) {
+      throw new TooManyRequestsError("Too many registration attempts. Please try again after 15 minutes.");
+    }
+    return result;
+  } catch (err) {
+    if (err instanceof TooManyRequestsError) throw err;
+    console.warn("Rate limit check failed, allowing request:", err);
+    return { success: true, limit: 5, remaining: 5, reset: Date.now() + 60000 };
+  }
 }
 
 export async function rateLimitQueueJoin(userId: string) {

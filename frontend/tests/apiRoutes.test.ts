@@ -18,6 +18,7 @@ import { POST as callNextHandler } from "../app/api/queue/next/route";
 import { POST as completeConsultationHandler } from "../app/api/queue/[id]/complete/route";
 import { GET as getPatientDetailHandler } from "../app/api/patients/[id]/route";
 import { POST as createPatientHandler } from "../app/api/patients/route";
+import { POST as createDoctorHandler } from "../app/api/doctors/route";
 import { GET as getAnalyticsHandler } from "../app/api/analytics/route";
 
 describe("Phase 6: API Routes & Rate Limiting Integration Tests", () => {
@@ -305,6 +306,53 @@ describe("Phase 6: API Routes & Rate Limiting Integration Tests", () => {
       expect(data.patient.name).toBe("Suresh Narayanan");
 
       createdPatientId = data.patient._id;
+      authSpy.mockRestore();
+    });
+
+    it("POST /api/doctors: Admin enrolls new physician and stores in database", async () => {
+      const authSpy = vi.spyOn(authModule, "auth");
+      authSpy.mockResolvedValue({
+        user: {
+          id: adminUser._id.toString(),
+          name: adminUser.name,
+          email: adminUser.email,
+          role: "admin",
+        },
+        expires: "2099-01-01",
+      } as any);
+
+      const testDocEmail = "dr.vitest.test@hospital.test";
+      await User.deleteOne({ email: testDocEmail });
+      await Doctor.deleteOne({ registrationNo: "MCI-TEST-999" });
+
+      const req = new Request("http://localhost:3000/api/doctors", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Dr. Vitest Specialist",
+          email: testDocEmail,
+          phone: "9876543210",
+          password: "Doctor@123",
+          departmentId: apiTestDept._id.toString(),
+          specialization: "Clinical Testing",
+          registrationNo: "MCI-TEST-999",
+          avgConsultationMin: 15,
+        }),
+      });
+
+      const res = await createDoctorHandler(req as any);
+      expect(res.status).toBe(201);
+      const data = await res.json();
+      expect(data.doctor).toBeTruthy();
+      expect(data.doctor.registrationNo).toBe("MCI-TEST-999");
+
+      // Verify in MongoDB
+      const saved = await Doctor.findOne({ registrationNo: "MCI-TEST-999" });
+      expect(saved).not.toBeNull();
+
+      // Clean up
+      await Doctor.deleteOne({ _id: data.doctor._id });
+      await User.deleteOne({ email: testDocEmail });
       authSpy.mockRestore();
     });
 

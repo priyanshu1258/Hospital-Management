@@ -255,6 +255,46 @@ export default function PatientQueuePage() {
               </Badge>
             </div>
           )}
+
+          {/* Stepper Callout when in consultation */}
+          {myEntry?.status === "in_consult" && (
+            <div className="mt-6 rounded-lg bg-purple-50 border border-purple-200 p-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <UserCheck className="h-6 w-6 text-purple-600 shrink-0 animate-pulse" />
+                <div>
+                  <div className="font-bold text-purple-950 text-sm">
+                    Consultation in Session with Attending Physician
+                  </div>
+                  <div className="text-xs text-purple-800">
+                    Your consultation is actively in progress in the chamber.
+                  </div>
+                </div>
+              </div>
+              <Badge className="bg-purple-600 text-white text-xs px-3 py-1 shrink-0">
+                In Session
+              </Badge>
+            </div>
+          )}
+
+          {/* Stepper Callout when completed */}
+          {myEntry?.status === "done" && (
+            <div className="mt-6 rounded-lg bg-emerald-50 border border-emerald-200 p-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0" />
+                <div>
+                  <div className="font-bold text-emerald-950 text-sm">
+                    Consultation Completed & Discharged!
+                  </div>
+                  <div className="text-xs text-emerald-800">
+                    Your encounter has concluded and prescriptions are available in your history.
+                  </div>
+                </div>
+              </div>
+              <Button asChild size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs shrink-0 cursor-pointer">
+                <Link href="/patient/history">View Prescription</Link>
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
 

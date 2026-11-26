@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
+import useSWR from "swr";
+import { fetcher } from "@/lib/utils/fetcher";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,6 +31,7 @@ import {
   Clock,
   ArrowLeft,
   Pill,
+  ExternalLink,
 } from "lucide-react";
 
 interface PrescriptionRow {
@@ -46,23 +49,94 @@ interface TestOrder {
   urgency: "Routine" | "Urgent" | "STAT";
 }
 
+interface QueueEntryDetailResponse {
+  queueEntry: {
+    _id: string;
+    tokenNumber: number;
+    tokenDate: string;
+    priority: number;
+    status: string;
+    type: string;
+    priorityReason?: string;
+    departmentId?: { _id: string; name: string; code: string };
+    doctorId?: { _id: string; specialization: string };
+  };
+  patient: {
+    _id: string;
+    name: string;
+    hospitalId: string;
+    dob?: string;
+    gender?: string;
+    phone?: string;
+    address?: string;
+    emergencyContact?: string;
+    abhaRef?: string;
+  };
+  history?: Array<{
+    _id: string;
+    diagnosis: string;
+    complaint: string;
+    startedAt: string;
+    observations?: string;
+    prescription?: Array<{ drug: string; dose: string; frequency: string; duration: string }>;
+  }>;
+  reports?: Array<{
+    _id: string;
+    title: string;
+    type: string;
+    fileUrl: string;
+    uploadedAt: string;
+  }>;
+}
+
 export default function DoctorConsultationPage() {
   const params = useParams();
   const router = useRouter();
-  const visitId = params?.visitId as string || "V-2025-0099";
+  const visitId = (params?.visitId as string) || "";
+  const { toast } = useToast();
+
+  const { data: detailData, mutate: mutateDetail, isLoading } = useSWR<QueueEntryDetailResponse>(
+    visitId ? `/api/queue/${visitId}` : null,
+    fetcher
+  );
+
+  const queueEntry = detailData?.queueEntry;
+  const patient = detailData?.patient;
+  const history = detailData?.history || [];
+  const reports = detailData?.reports || [];
+
+  // Automatically transition status from "called" to "in_consult" in real time
+  React.useEffect(() => {
+    if (queueEntry && queueEntry.status === "called") {
+      fetch(`/api/queue/${visitId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "in_consult" }),
+      })
+        .then(() => mutateDetail())
+        .catch(() => {});
+    }
+  }, [queueEntry?.status, visitId, mutateDetail]);
 
   const [complaint, setComplaint] = React.useState(
-    "Recurrent chest tightness upon exertion for 10 days, radiating to left arm. Mild shortness of breath while climbing stairs."
+    "Chest tightness upon exertion, radiating to left arm. Shortness of breath while climbing stairs."
   );
   const [observations, setObservations] = React.useState(
-    "BP: 142/90 mmHg, Pulse: 84 bpm regular. Heart sounds S1/S2 heard normal, no murmurs. Respiratory system clear."
+    "BP: 138/88 mmHg, Pulse: 80 bpm regular. Heart sounds S1/S2 heard normal, no murmurs. Respiratory system clear."
   );
   const [assessment, setAssessment] = React.useState(
-    "Mild exertional angina with underlying Stage 1 essential hypertension. ECG reveals normal sinus rhythm without acute ischemic changes."
+    "Exertional angina with Stage 1 essential hypertension. ECG shows regular sinus rhythm without acute ST deviation."
   );
   const [diagnosis, setDiagnosis] = React.useState(
-    "Stable Angina Pectoris (Class II) with Essential Hypertension (ICD-10 I20.9)"
+    "Angina Pectoris with Essential Hypertension (ICD-10 I20.9)"
   );
+
+  // Pre-fill chief complaint if patient has priorityReason
+  React.useEffect(() => {
+    if (queueEntry?.priorityReason) {
+      setComplaint(queueEntry.priorityReason);
+    }
+  }, [queueEntry?.priorityReason]);
 
   const [prescriptions, setPrescriptions] = React.useState<PrescriptionRow[]>([
     {
@@ -142,8 +216,6 @@ export default function DoctorConsultationPage() {
     setTests((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const { toast } = useToast();
-
   const handleCompleteConsultation = async () => {
     if (!diagnosis.trim()) {
       toast({
@@ -176,7 +248,7 @@ export default function DoctorConsultationPage() {
 
       toast({
         title: "Consultation Completed",
-        description: "Clinical consultation, prescriptions, and orders recorded successfully.",
+        description: `Encounter finalized for ${patient?.name || "Patient"}. Visit record and prescription generated.`,
         variant: "success",
       });
 
@@ -202,22 +274,23 @@ export default function DoctorConsultationPage() {
             variant="ghost"
             size="sm"
             onClick={() => router.push("/doctor/dashboard")}
-            className="text-slate-600 gap-1 pl-0"
+            className="text-slate-600 gap-1 pl-0 cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                Clinical Encounter — Token C-042
+                Clinical Encounter — Token #{queueEntry?.tokenNumber ?? "..."}
               </h1>
               <Badge className="bg-purple-100 text-purple-700 border-purple-200 text-xs">
-                In Progress
+                {queueEntry?.status === "in_consult" ? "In Consultation" : "Active Session"}
               </Badge>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Patient: <strong className="text-slate-800">Ravi Kumar</strong> • Visit Reference:{" "}
-              <strong className="font-mono text-slate-700">{visitId}</strong>
+              Patient: <strong className="text-slate-800">{patient?.name || "Loading..."}</strong> •
+              Dept: <strong className="text-slate-700">{queueEntry?.departmentId?.name || "OPD Clinic"}</strong> •
+              Visit Ref: <strong className="font-mono text-slate-700">{visitId}</strong>
             </p>
           </div>
         </div>
@@ -244,7 +317,7 @@ export default function DoctorConsultationPage() {
               }
               setIsConfirmOpen(true);
             }}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold gap-1.5"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold gap-1.5 cursor-pointer"
           >
             <CheckCircle2 className="h-4 w-4" />
             Complete & Discharge
@@ -482,64 +555,90 @@ export default function DoctorConsultationPage() {
               <CardTitle className="text-sm font-bold text-slate-900 flex items-center justify-between">
                 <span>Patient Chart</span>
                 <Badge variant="outline" className="font-mono text-[10px]">
-                  HSP-2025-000123
+                  {patient?.hospitalId || "HSP-REG"}
                 </Badge>
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 space-y-3 text-xs">
               <div>
-                <p className="font-bold text-base text-slate-900">Ravi Kumar</p>
-                <p className="text-slate-500">Male, 30 Yrs • Blood: O+</p>
-              </div>
-
-              {/* Allergy Warning */}
-              <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 space-y-1">
-                <div className="flex items-center gap-1.5 font-bold text-xs">
-                  <AlertTriangle className="h-4 w-4 shrink-0" />
-                  <span>ALLERGY WARNING</span>
-                </div>
-                <p className="text-[11px] leading-snug">
-                  Documented severe allergy to <strong>Penicillin & Beta-lactams</strong>. Avoid Amoxicillin.
+                <p className="font-bold text-base text-slate-900">{patient?.name || "Patient"}</p>
+                <p className="text-slate-500 capitalize">
+                  {patient?.gender || "N/A"}{patient?.dob ? `, DOB: ${patient.dob}` : ""} • Ph: {patient?.phone || "N/A"}
                 </p>
               </div>
 
+              {patient?.emergencyContact && (
+                <div className="p-2 rounded bg-slate-50 border border-slate-100 text-slate-600 text-[11px]">
+                  <span className="font-semibold text-slate-700">Emergency Contact:</span> {patient.emergencyContact}
+                </div>
+              )}
+
+              {/* Allergy / Priority Warning */}
+              {queueEntry?.priority === 0 || queueEntry?.priority === 1 ? (
+                <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 space-y-1">
+                  <div className="flex items-center gap-1.5 font-bold text-xs">
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                    <span>TRIAGE URGENCY (P{queueEntry.priority})</span>
+                  </div>
+                  <p className="text-[11px] leading-snug">
+                    {queueEntry.priorityReason || "High acuity outpatient encounter requiring expedited evaluation."}
+                  </p>
+                </div>
+              ) : (
+                <div className="p-2 rounded-lg bg-amber-50/70 border border-amber-200 text-amber-800 space-y-1">
+                  <div className="flex items-center gap-1.5 font-semibold text-xs">
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                    <span>Clinical Caution</span>
+                  </div>
+                  <p className="text-[11px] leading-snug">
+                    Check documented allergies and verify drug interactions prior to prescription.
+                  </p>
+                </div>
+              )}
+
+              {/* Past Diagnoses / Medical History */}
               <div className="space-y-1.5 pt-2 border-t border-slate-100">
                 <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
-                  Active Conditions
+                  Past Visits & History ({history.length})
                 </span>
-                <div className="flex flex-wrap gap-1">
-                  <Badge variant="outline" className="text-[10px] bg-slate-50">
-                    Essential HTN (Stage 1)
-                  </Badge>
-                  <Badge variant="outline" className="text-[10px] bg-slate-50">
-                    Mild Dyslipidemia
-                  </Badge>
-                </div>
+                {history.length === 0 ? (
+                  <p className="text-slate-400 italic text-[11px]">No prior hospital visits recorded.</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {history.slice(0, 3).map((h) => (
+                      <div key={h._id} className="p-2 rounded bg-slate-50 border border-slate-100">
+                        <span className="font-semibold text-slate-800 block text-[11px]">{h.diagnosis}</span>
+                        <span className="text-slate-500 text-[10px]">
+                          {new Date(h.startedAt).toLocaleDateString()} • "{h.complaint}"
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
-                  Current Medications
-                </span>
-                <p className="text-slate-700 font-medium">• Telmisartan 40mg (1-0-0)</p>
-                <p className="text-slate-700 font-medium">• Atorvastatin 10mg (0-0-1)</p>
-              </div>
-
-              <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
-                  Last Vitals (12 Jan)
-                </span>
-                <div className="grid grid-cols-2 gap-2 text-center text-[11px]">
-                  <div className="p-1.5 bg-slate-50 rounded border border-slate-100">
-                    <span className="text-slate-400 block text-[9px]">BP</span>
-                    <span className="font-bold text-slate-800">142/90</span>
-                  </div>
-                  <div className="p-1.5 bg-slate-50 rounded border border-slate-100">
-                    <span className="text-slate-400 block text-[9px]">Pulse</span>
-                    <span className="font-bold text-slate-800">88 bpm</span>
+              {/* Diagnostic Reports */}
+              {reports.length > 0 && (
+                <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+                    Diagnostic Reports ({reports.length})
+                  </span>
+                  <div className="space-y-1">
+                    {reports.slice(0, 2).map((r) => (
+                      <a
+                        key={r._id}
+                        href={r.fileUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="p-1.5 rounded bg-blue-50/50 hover:bg-blue-50 border border-blue-100 text-blue-700 flex items-center justify-between text-[11px]"
+                      >
+                        <span className="truncate">{r.title}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0 ml-1" />
+                      </a>
+                    ))}
                   </div>
                 </div>
-              </div>
+              )}
             </CardContent>
           </Card>
         </div>

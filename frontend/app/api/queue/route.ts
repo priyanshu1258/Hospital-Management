@@ -40,6 +40,19 @@ export async function GET(req: NextRequest) {
         .sort({ createdAt: -1 })
         .populate("departmentId")
         .populate("doctorId");
+
+      // Fallback: If not currently active, check for a consultation completed within the last 2 hours
+      if (!myEntry) {
+        const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+        myEntry = await QueueEntry.findOne({
+          patientId: targetPatientId,
+          status: "done",
+          completedAt: { $gte: twoHoursAgo },
+        })
+          .sort({ completedAt: -1 })
+          .populate("departmentId")
+          .populate("doctorId");
+      }
     }
 
     // If department specified
@@ -75,7 +88,7 @@ export async function GET(req: NextRequest) {
       allSnapshots.push({
         department: dept,
         snapshot: snap,
-        waitingCount: snap.length,
+        waitingCount: snap.filter((s: any) => s.entry.status === "waiting").length,
       });
     }
 

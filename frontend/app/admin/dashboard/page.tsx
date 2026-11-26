@@ -92,7 +92,8 @@ interface MultiDeptQueueResponse {
 export default function AdminDashboardPage() {
   const { data: analytics, mutate: mutateAnalytics } = useSWR<AnalyticsResponse>(
     "/api/analytics",
-    fetcher
+    fetcher,
+    { refreshInterval: 5000 }
   );
 
   const { data: queueData, mutate: mutateQueue, isValidating } = useSWR<MultiDeptQueueResponse>(

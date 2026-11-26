@@ -50,7 +50,11 @@ export default function AdminDoctorsPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
 
-  const { data, mutate, isLoading } = useSWR<DoctorsResponse>("/api/doctors", fetcher);
+  const { data, mutate, isLoading } = useSWR<DoctorsResponse>(
+    "/api/doctors",
+    fetcher,
+    { refreshInterval: 5000 }
+  );
   const doctors = data?.doctors || [];
 
   const [pendingOffline, setPendingOffline] = React.useState<{ id: string; name: string } | null>(null);

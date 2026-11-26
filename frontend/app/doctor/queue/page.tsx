@@ -125,15 +125,27 @@ export default function DoctorQueuePage() {
             <RefreshCw className="h-4 w-4" />
             Refresh
           </Button>
-          <Button
-            onClick={handleCallNext}
-            disabled={isCallingNext}
-            className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
-            aria-label="Call next patient"
-          >
-            <Play className={cn("h-4 w-4 fill-current", isCallingNext && "animate-spin")} />
-            {isCallingNext ? "Calling..." : "Call Next Patient"}
-          </Button>
+          {currentPatient ? (
+            <Button
+              asChild
+              className="gap-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold cursor-pointer"
+            >
+              <Link href={`/doctor/consultation/${currentPatient.entry._id}`}>
+                <FileText className="h-4 w-4" />
+                Resume (#{currentPatient.entry.tokenNumber})
+              </Link>
+            </Button>
+          ) : (
+            <Button
+              onClick={handleCallNext}
+              disabled={isCallingNext}
+              className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer"
+              aria-label="Call next patient"
+            >
+              <Play className={cn("h-4 w-4 fill-current", isCallingNext && "animate-spin")} />
+              {isCallingNext ? "Calling..." : "Call Next Patient"}
+            </Button>
+          )}
         </div>
       </div>
 

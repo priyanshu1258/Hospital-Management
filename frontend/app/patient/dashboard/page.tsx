@@ -117,7 +117,9 @@ export default function PatientDashboardPage() {
     data: profileData,
     error: profileError,
     isLoading: isProfileLoading,
-  } = useSWR<PatientMeResponse>("/api/patients/me", fetcher);
+  } = useSWR<PatientMeResponse>("/api/patients/me", fetcher, {
+    refreshInterval: 5000,
+  });
 
   const { data: deptsData } = useSWR<DepartmentsResponse>("/api/departments", fetcher);
 
@@ -233,27 +235,51 @@ export default function PatientDashboardPage() {
 
       {/* Main Active Queue Hero or Join CTA */}
       {myEntry ? (
-        <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <Activity className="h-5 w-5 text-blue-600 shrink-0 mt-0.5 animate-pulse" />
-            <div className="text-sm">
-              <span className="font-semibold text-blue-900">
-                {myEntry.status === "called"
-                  ? `Your token #${myEntry.tokenNumber} has been CALLED!`
-                  : myEntry.status === "in_consult"
-                  ? `Token #${myEntry.tokenNumber} is currently in consultation`
-                  : `Token #${myEntry.tokenNumber} is waiting at Position #${currentPosition}`}
-              </span>
-              <p className="text-blue-700 mt-0.5">
-                Department: {myEntry.departmentId?.name || "General OPD"} • Est. Wait:{" "}
-                {myEntry.estimatedWaitMin ?? 10} mins
-              </p>
+        myEntry.status === "done" ? (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <Activity className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+              <div className="text-sm">
+                <span className="font-semibold text-emerald-950">
+                  Consultation Completed! Token #{myEntry.tokenNumber} finalized.
+                </span>
+                <p className="text-emerald-800 mt-0.5">
+                  Department: {myEntry.departmentId?.name || "OPD Clinic"} • Your prescription and clinical notes are logged to your history.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button size="sm" asChild variant="default" className="bg-emerald-600 hover:bg-emerald-700">
+                <Link href="/patient/history">View Prescription</Link>
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setIsJoinOpen(true)}>
+                New Visit
+              </Button>
             </div>
           </div>
-          <Button size="sm" asChild variant="default" className="bg-blue-600 hover:bg-blue-700 shrink-0">
-            <Link href="/patient/queue">View Stepper</Link>
-          </Button>
-        </div>
+        ) : (
+          <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <Activity className="h-5 w-5 text-blue-600 shrink-0 mt-0.5 animate-pulse" />
+              <div className="text-sm">
+                <span className="font-semibold text-blue-900">
+                  {myEntry.status === "called"
+                    ? `Your token #${myEntry.tokenNumber} has been CALLED!`
+                    : myEntry.status === "in_consult"
+                    ? `Token #${myEntry.tokenNumber} is currently in consultation`
+                    : `Token #${myEntry.tokenNumber} is waiting at Position #${currentPosition}`}
+                </span>
+                <p className="text-blue-700 mt-0.5">
+                  Department: {myEntry.departmentId?.name || "General OPD"} • Est. Wait:{" "}
+                  {myEntry.estimatedWaitMin ?? 10} mins
+                </p>
+              </div>
+            </div>
+            <Button size="sm" asChild variant="default" className="bg-blue-600 hover:bg-blue-700 shrink-0">
+              <Link href="/patient/queue">View Stepper</Link>
+            </Button>
+          </div>
+        )
       ) : (
         <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
           <div className="flex items-center gap-3">

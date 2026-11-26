@@ -71,12 +71,42 @@ export default function DoctorDashboardPage() {
     { refreshInterval: 5000 }
   );
 
+  // Poll doctor profile & current consultation state every 5s
+  const { data: meData, mutate: mutateMe } = useSWR<{
+    doctor: {
+      _id: string;
+      specialization: string;
+      registrationNo: string;
+      status: string;
+      departmentId?: { name: string; code: string };
+      userId?: { name: string; email: string };
+    };
+    activeQueueEntry?: {
+      _id: string;
+      tokenNumber: number;
+      priority: 0 | 1 | 2 | 3;
+      status: "waiting" | "called" | "in_consult" | "done" | "no_show";
+      patientId?: { _id: string; name: string; hospitalId?: string };
+    } | null;
+    todayStats?: { visitsCompleted: number; waitingInDept: number };
+  }>("/api/doctors/me", fetcher, { refreshInterval: 5000 });
+
   const snapshot = queueData?.snapshot || [];
 
   // Identify called or active in-consultation patient
   const activeConsultation = snapshot.find(
     (s) => s.entry.status === "called" || s.entry.status === "in_consult"
   );
+
+  const currentActive =
+    (meData?.activeQueueEntry
+      ? {
+          position: 0,
+          score: 400,
+          estimatedWaitMin: 0,
+          entry: meData.activeQueueEntry,
+        }
+      : null) || activeConsultation;
 
   const waitingPatients = snapshot.filter((s) => s.entry.status === "waiting");
   const urgentCount = waitingPatients.filter(
@@ -158,6 +188,8 @@ export default function DoctorDashboardPage() {
           description: `Token #${data.queueEntry.tokenNumber} (${data.patient?.name || "Patient"}) has been called to your consultation chamber.`,
           variant: "success",
         });
+        await mutateMe();
+        await mutateQueue();
         router.push(`/doctor/consultation/${data.queueEntry._id}`);
       } else {
         toast({
@@ -188,7 +220,7 @@ export default function DoctorDashboardPage() {
     status: item.entry.status as any,
     type: item.entry.type,
     waitTimeMin: item.estimatedWaitMin,
-    department: item.entry.departmentId?.name || "Cardiology OPD",
+    department: item.entry.departmentId?.name || meData?.doctor?.departmentId?.name || "OPD Clinic",
   }));
 
   return (
@@ -198,16 +230,23 @@ export default function DoctorDashboardPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Doctor Workstation
+              {meData?.doctor?.userId?.name ? `${meData.doctor.userId.name} Workstation` : "Doctor Workstation"}
             </h1>
-            <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs">
-              Station Available
+            <Badge
+              className={cn(
+                "text-xs capitalize font-semibold",
+                currentActive
+                  ? "bg-purple-100 text-purple-800 border-purple-200"
+                  : "bg-emerald-100 text-emerald-800 border-emerald-200"
+              )}
+            >
+              {currentActive ? "Session In Progress" : "Station Available"}
             </Badge>
           </div>
           <p className="text-sm text-slate-500 mt-1">
-            Department: <strong className="text-slate-800">Cardiology OPD</strong> • Room:{" "}
-            <strong className="text-slate-800">302</strong> • System:{" "}
-            <strong className="text-slate-800">MediQueue Real-Time Triage</strong>
+            Department: <strong className="text-slate-800">{meData?.doctor?.departmentId?.name || "Cardiology OPD"}</strong> • Specialization:{" "}
+            <strong className="text-slate-800">{meData?.doctor?.specialization || "Clinical OPD"}</strong> • MCI:{" "}
+            <strong className="text-slate-800">{meData?.doctor?.registrationNo || "Registered"}</strong>
           </p>
         </div>
 
@@ -333,15 +372,28 @@ export default function DoctorDashboardPage() {
             </DialogContent>
           </Dialog>
 
-          <Button
-            size="lg"
-            onClick={handleCallNext}
-            disabled={isCallingNext}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold gap-2 shadow-md shadow-emerald-600/20 cursor-pointer"
-          >
-            <Play className={cn("h-4 w-4 fill-current", isCallingNext && "animate-spin")} />
-            {isCallingNext ? "Advancing Queue..." : "Call Next Patient"}
-          </Button>
+          {currentActive ? (
+            <Button
+              size="lg"
+              asChild
+              className="bg-purple-600 hover:bg-purple-700 text-white font-bold gap-2 shadow-md shadow-purple-600/20 cursor-pointer"
+            >
+              <Link href={`/doctor/consultation/${currentActive.entry._id}`}>
+                <FileText className="h-4 w-4" />
+                Resume Consultation (#{currentActive.entry.tokenNumber})
+              </Link>
+            </Button>
+          ) : (
+            <Button
+              size="lg"
+              onClick={handleCallNext}
+              disabled={isCallingNext}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold gap-2 shadow-md shadow-emerald-600/20 cursor-pointer"
+            >
+              <Play className={cn("h-4 w-4 fill-current", isCallingNext && "animate-spin")} />
+              {isCallingNext ? "Advancing Queue..." : "Call Next Patient"}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -355,10 +407,10 @@ export default function DoctorDashboardPage() {
         />
         <KpiCard
           title="Active in Chambers"
-          value={activeConsultation ? "1" : "0"}
+          value={currentActive ? "1" : "0"}
           icon={<UserCheck className="h-5 w-5" />}
           trend="up"
-          changeLabel={activeConsultation ? "Session in progress" : "Station idle"}
+          changeLabel={currentActive ? "Session in progress" : "Station idle"}
         />
         <KpiCard
           title="Avg Consultation"
@@ -376,7 +428,7 @@ export default function DoctorDashboardPage() {
       </div>
 
       {/* "Now Seeing" Hero Card */}
-      {activeConsultation ? (
+      {currentActive ? (
         <Card className="border-purple-200 bg-gradient-to-r from-purple-50/70 via-white to-slate-50 shadow-sm overflow-hidden">
           <div className="bg-purple-600 px-6 py-2.5 text-white flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider">
@@ -390,28 +442,28 @@ export default function DoctorDashboardPage() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="flex items-start gap-4">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-600 text-white font-bold text-xl tabular-nums shadow-sm">
-                  #{activeConsultation.entry.tokenNumber}
+                  #{currentActive.entry.tokenNumber}
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h3 className="text-lg font-bold text-slate-900">
-                      {activeConsultation.entry.patientId?.name || "Active Patient"}
+                      {currentActive.entry.patientId?.name || "Active Patient"}
                     </h3>
-                    <PriorityBadge priority={activeConsultation.entry.priority} />
+                    <PriorityBadge priority={currentActive.entry.priority} />
                   </div>
                   <p className="text-xs text-slate-500">
                     Hospital ID:{" "}
                     <strong className="text-slate-700">
-                      {activeConsultation.entry.patientId?.hospitalId || "Registered"}
+                      {currentActive.entry.patientId?.hospitalId || "Registered"}
                     </strong>{" "}
-                    • Priority Score: {activeConsultation.score}
+                    • Priority Score: {currentActive.score}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <Button asChild className="bg-purple-600 hover:bg-purple-700 font-semibold text-xs">
-                  <Link href={`/doctor/consultation/${activeConsultation.entry._id}`}>
+                <Button asChild className="bg-purple-600 hover:bg-purple-700 font-semibold text-xs cursor-pointer">
+                  <Link href={`/doctor/consultation/${currentActive.entry._id}`}>
                     <FileText className="mr-1.5 h-4 w-4" />
                     Open Consultation Form
                   </Link>

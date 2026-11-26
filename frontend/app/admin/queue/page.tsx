@@ -87,6 +87,27 @@ export default function AdminQueuePage() {
   const [ptEmergency, setPtEmergency] = React.useState("");
   const [ptAbha, setPtAbha] = React.useState("");
 
+  // Enqueue Modal state
+  const [isEnqueueModalOpen, setIsEnqueueModalOpen] = React.useState(false);
+  const [isEnqueuing, setIsEnqueuing] = React.useState(false);
+  const [enqPatientId, setEnqPatientId] = React.useState("");
+  const [enqDeptId, setEnqDeptId] = React.useState("CARD");
+  const [enqPriority, setEnqPriority] = React.useState<number>(2);
+  const [enqType, setEnqType] = React.useState<"walkin" | "appointment">("walkin");
+  const [enqReason, setEnqReason] = React.useState("");
+
+  const { data: ptData } = useSWR<{ patients: Array<{ _id: string; name: string; hospitalId: string }> }>(
+    "/api/patients",
+    fetcher
+  );
+  const { data: deptData } = useSWR<{ departments: Array<{ _id: string; name: string; code: string }> }>(
+    "/api/departments",
+    fetcher
+  );
+
+  const registeredPatients = ptData?.patients || [];
+  const departments = deptData?.departments || [];
+
   const handleRegisterPatient = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsRegisteringPatient(true);
@@ -135,6 +156,85 @@ export default function AdminQueuePage() {
     }
   };
 
+  const handleEnqueue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!enqPatientId) {
+      toast({
+        title: "Validation Error",
+        description: "Please select a registered patient to enqueue.",
+        variant: "warning",
+      });
+      return;
+    }
+
+    setIsEnqueuing(true);
+    try {
+      const res = await fetch("/api/queue/join", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patientId: enqPatientId,
+          departmentId: enqDeptId,
+          priority: enqPriority,
+          type: enqType,
+          priorityReason: enqReason.trim() || undefined,
+        }),
+      });
+
+      const resData = await res.json();
+      if (!res.ok) {
+        throw new Error(resData.error || "Failed to enqueue patient");
+      }
+
+      toast({
+        title: "Patient Enqueued",
+        description: `Token #${resData.queueEntry.tokenNumber} generated with Priority P${enqPriority}!`,
+        variant: "success",
+      });
+
+      setIsEnqueueModalOpen(false);
+      setEnqReason("");
+      await mutate();
+    } catch (err: unknown) {
+      toast({
+        title: "Enqueue Failed",
+        description: err instanceof Error ? err.message : "Error joining queue",
+        variant: "error",
+      });
+    } finally {
+      setIsEnqueuing(false);
+    }
+  };
+
+  const handleUpdateEntry = async (id: string, updates: Record<string, unknown>, label: string) => {
+    try {
+      const res = await fetch(`/api/queue/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+      });
+
+      if (!res.ok) {
+        const d = await res.json();
+        throw new Error(d.error || "Failed to update entry");
+      }
+
+      toast({
+        title: "Triage Updated",
+        description: `Entry ${label} updated in real time.`,
+        variant: "success",
+      });
+
+      await mutate();
+    } catch (err: unknown) {
+      toast({
+        title: "Update Failed",
+        description: err instanceof Error ? err.message : "Error updating entry",
+        variant: "error",
+      });
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -154,10 +254,124 @@ export default function AdminQueuePage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => mutate()} className="gap-1.5">
+          <Button variant="outline" size="sm" onClick={() => mutate()} className="gap-1.5 cursor-pointer">
             <RefreshCw className="h-4 w-4" />
             Refresh
           </Button>
+
+          {/* Enqueue Walk-in Patient Dialog */}
+          <Dialog open={isEnqueueModalOpen} onOpenChange={setIsEnqueueModalOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 cursor-pointer">
+                <ListOrdered className="h-4 w-4" />
+                Enqueue Patient
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <form onSubmit={handleEnqueue}>
+                <DialogHeader>
+                  <DialogTitle>Enqueue Walk-in / OPD Patient</DialogTitle>
+                  <DialogDescription>
+                    Assign an active queue token and clinical priority to a registered patient.
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="space-y-3.5 py-4">
+                  <div className="space-y-1">
+                    <Label htmlFor="enq-patient">Select Patient *</Label>
+                    <select
+                      id="enq-patient"
+                      value={enqPatientId}
+                      onChange={(e) => setEnqPatientId(e.target.value)}
+                      required
+                      className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                    >
+                      <option value="">-- Choose Registered Patient --</option>
+                      {registeredPatients.map((p) => (
+                        <option key={p._id} value={p._id}>
+                          {p.name} ({p.hospitalId})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="enq-dept">Department *</Label>
+                      <select
+                        id="enq-dept"
+                        value={enqDeptId}
+                        onChange={(e) => setEnqDeptId(e.target.value)}
+                        className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                      >
+                        {departments.length > 0 ? (
+                          departments.map((d) => (
+                            <option key={d._id} value={d._id}>
+                              {d.name} ({d.code})
+                            </option>
+                          ))
+                        ) : (
+                          <>
+                            <option value="CARD">Cardiology (CARD)</option>
+                            <option value="NEUR">Neurology (NEUR)</option>
+                            <option value="ORTH">Orthopedics (ORTH)</option>
+                            <option value="GENM">General Medicine (GENM)</option>
+                          </>
+                        )}
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label htmlFor="enq-priority">Triage Priority</Label>
+                      <select
+                        id="enq-priority"
+                        value={enqPriority}
+                        onChange={(e) => setEnqPriority(Number(e.target.value) as any)}
+                        className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                      >
+                        <option value={0}>P0 - STAT Emergency</option>
+                        <option value={1}>P1 - Urgent</option>
+                        <option value={2}>P2 - Priority Routine</option>
+                        <option value={3}>P3 - Standard Walk-in</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label htmlFor="enq-type">Visit Type</Label>
+                    <select
+                      id="enq-type"
+                      value={enqType}
+                      onChange={(e) => setEnqType(e.target.value as any)}
+                      className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                    >
+                      <option value="walkin">Walk-in OPD</option>
+                      <option value="appointment">Scheduled Appointment</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label htmlFor="enq-reason">Chief Complaint / Triage Note</Label>
+                    <Input
+                      id="enq-reason"
+                      placeholder="e.g. Severe chest pain, shortness of breath"
+                      value={enqReason}
+                      onChange={(e) => setEnqReason(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <DialogFooter className="gap-2">
+                  <Button type="button" variant="outline" onClick={() => setIsEnqueueModalOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={isEnqueuing} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+                    {isEnqueuing ? "Enqueuing..." : "Generate Token & Enqueue"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
 
           <Dialog open={isPatientModalOpen} onOpenChange={setIsPatientModalOpen}>
             <DialogTrigger asChild>
@@ -382,13 +596,14 @@ export default function AdminQueuePage() {
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4">Triage Score</th>
                     <th className="py-3 px-4">Est. Wait</th>
+                    <th className="py-3 px-4 text-right">Dispatch Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filteredEntries.map((row) => (
                     <tr key={row.entry._id} className="hover:bg-slate-50/50">
                       <td className="py-3 px-4 font-bold text-slate-500">
-                        #{row.position}
+                        {row.position > 0 ? `#${row.position}` : "Active"}
                       </td>
                       <td className="py-3 px-4 font-bold text-slate-900">
                         Token #{row.entry.tokenNumber}
@@ -420,6 +635,48 @@ export default function AdminQueuePage() {
                       </td>
                       <td className="py-3 px-4 font-mono font-medium text-slate-700">
                         {row.estimatedWaitMin}m
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        {row.entry.status === "waiting" ? (
+                          <div className="flex items-center justify-end gap-1.5">
+                            {row.entry.priority > 0 && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-6 text-[10px] px-2 text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 cursor-pointer"
+                                onClick={() =>
+                                  handleUpdateEntry(
+                                    row.entry._id,
+                                    { priority: 0 },
+                                    `Token #${row.entry.tokenNumber} elevated to Emergency P0`
+                                  )
+                                }
+                              >
+                                Elevate STAT
+                              </Button>
+                            )}
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-6 text-[10px] px-2 text-slate-400 hover:text-red-600 cursor-pointer"
+                              onClick={() =>
+                                handleUpdateEntry(
+                                  row.entry._id,
+                                  { status: "no_show" },
+                                  `Token #${row.entry.tokenNumber} marked as No-Show`
+                                )
+                              }
+                            >
+                              No-Show
+                            </Button>
+                          </div>
+                        ) : row.entry.status === "called" || row.entry.status === "in_consult" ? (
+                          <span className="text-[11px] text-purple-700 font-semibold">
+                            In Chamber
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-slate-400 italic">Discharged</span>
+                        )}
                       </td>
                     </tr>
                   ))}

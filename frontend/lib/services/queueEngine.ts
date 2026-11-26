@@ -130,24 +130,48 @@ export async function getQueueSnapshot(
 
   await reapNoShows(departmentId);
 
+  // Fetch active (called or in consultation) entries
+  const activeEntries = await QueueEntry.find({
+    departmentId,
+    status: { $in: ["called", "in_consult"] },
+  })
+    .populate("patientId")
+    .populate("departmentId")
+    .populate("doctorId");
+
+  // Fetch waiting entries
   const waitingEntries = await QueueEntry.find({
     departmentId,
     status: "waiting",
-  }).populate("patientId");
+  })
+    .populate("patientId")
+    .populate("departmentId")
+    .populate("doctorId");
 
-  if (waitingEntries.length === 0) {
+  if (activeEntries.length === 0 && waitingEntries.length === 0) {
     return [];
   }
 
   const now = new Date();
+  const snapshot: QueueSnapshotItem[] = [];
+
+  // Active entries are at the top (currently in chamber / called)
+  for (const active of activeEntries) {
+    snapshot.push({
+      position: 0,
+      entry: active,
+      score: Math.round(computeScore(active, now) * 100) / 100,
+      estimatedWaitMin: 0,
+    });
+  }
+
+  // Waiting entries sorted by triage priority & aging score descending
   const scoredList = waitingEntries
     .map((entry) => ({
       entry,
       score: computeScore(entry, now),
     }))
     .sort((a, b) => b.score - a.score);
-
-  const snapshot: QueueSnapshotItem[] = [];
 
   for (let i = 0; i < scoredList.length; i++) {
     const item = scoredList[i];

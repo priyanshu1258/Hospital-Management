@@ -61,7 +61,8 @@ export default function AdminDepartmentsPage() {
 
   const { data, mutate, isLoading } = useSWR<DepartmentsResponse>(
     "/api/departments",
-    fetcher
+    fetcher,
+    { refreshInterval: 5000 }
   );
 
   const { data: queueData } = useSWR<MultiDeptQueueResponse>(

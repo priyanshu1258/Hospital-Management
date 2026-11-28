@@ -451,7 +451,7 @@ export function RolePlayground() {
                   <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Avg Wait Time</span>
                     <span className="text-lg font-black font-mono text-blue-600">3.38 mins</span>
-                    <span className="text-[10px] text-emerald-600 block">-16.7% vs FIFO</span>
+                    <span className="text-[10px] text-emerald-600 block">Optimal Throughput</span>
                   </div>
                   <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Doctor Utilization</span>

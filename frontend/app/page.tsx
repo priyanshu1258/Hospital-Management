@@ -3,19 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/landing/Navbar";
-import { LiveQueueTicker } from "@/components/landing/LiveQueueTicker";
 import { InteractiveHero } from "@/components/landing/InteractiveHero";
 import { WaitTimeCalculator } from "@/components/landing/WaitTimeCalculator";
 import { AntiStarvationPlayground } from "@/components/landing/AntiStarvationPlayground";
 import { RolePlayground } from "@/components/landing/RolePlayground";
-import { ComparisonSection } from "@/components/landing/ComparisonSection";
 import { DepartmentDirectory } from "@/components/landing/DepartmentDirectory";
-import { InteractiveFaq } from "@/components/landing/InteractiveFaq";
-import { DemoCredentialsModal } from "@/components/landing/DemoCredentialsModal";
-import { Sparkles, Activity, ArrowUp, Heart, Github } from "lucide-react";
+import { Activity, ArrowUp, Heart } from "lucide-react";
 
 export default function HomePage() {
-  const [demoModalOpen, setDemoModalOpen] = React.useState(false);
   const [selectedDeptName, setSelectedDeptName] = React.useState<string>("Cardiology");
   const [showBackToTop, setShowBackToTop] = React.useState(false);
 
@@ -47,33 +42,24 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white">
       {/* 1. Sticky Navigation Bar */}
-      <Navbar onOpenDemoModal={() => setDemoModalOpen(true)} />
+      <Navbar />
 
-      {/* 2. Real-Time Live Queue Department Telemetry Bar */}
-      <LiveQueueTicker onSelectDepartment={handleSelectDepartment} />
+      {/* 2. Hero Section with Live Token Tracker Simulator */}
+      <InteractiveHero />
 
-      {/* 3. Hero Section with Live Token Tracker Simulator */}
-      <InteractiveHero onOpenDemoModal={() => setDemoModalOpen(true)} />
-
-      {/* 4. Interactive Triage & Wait Time Calculator */}
+      {/* 3. Interactive Triage & Wait Time Calculator */}
       <WaitTimeCalculator selectedDeptName={selectedDeptName} />
 
-      {/* 5. Interactive Anti-Starvation & Dynamic Aging Simulator */}
+      {/* 4. Interactive Anti-Starvation & Dynamic Aging Simulator */}
       <AntiStarvationPlayground />
 
-      {/* 6. Multi-Role Clinical Workflows Showcase (Patient, Doctor, Admin) */}
+      {/* 5. Multi-Role Clinical Workflows Showcase (Patient, Doctor, Admin) */}
       <RolePlayground />
 
-      {/* 7. Empirical Simulation Benchmark (FIFO vs MediQueue AI) */}
-      <ComparisonSection />
-
-      {/* 8. Hospital Department Directory & Live Doctor Availability */}
+      {/* 6. Hospital Department Directory & Live Doctor Availability */}
       <DepartmentDirectory onSelectDepartment={handleSelectDepartment} />
 
-      {/* 9. Interactive Searchable FAQ */}
-      <InteractiveFaq />
-
-      {/* 10. Call to Action Banner */}
+      {/* 7. Call to Action Banner */}
       <section className="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-900 text-white py-16 px-4 sm:px-6 lg:px-8 text-center">
         <div className="mx-auto max-w-3xl space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1 text-xs font-semibold backdrop-blur-xs border border-white/20">
@@ -94,19 +80,11 @@ export default function HomePage() {
             >
               Get Started for Free
             </Link>
-            <button
-              type="button"
-              onClick={() => setDemoModalOpen(true)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs hover:bg-white/20 transition-all active:scale-95"
-            >
-              <Sparkles className="h-4 w-4 text-amber-300" />
-              <span>Explore Demo Accounts</span>
-            </button>
           </div>
         </div>
       </section>
 
-      {/* 11. Footer */}
+      {/* 8. Footer */}
       <footer className="border-t border-slate-200 bg-white py-12 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 text-xs">
@@ -131,7 +109,6 @@ export default function HomePage() {
             <div className="space-y-2.5">
               <span className="font-bold uppercase tracking-wider text-slate-900">Interactive Tools</span>
               <ul className="space-y-2 text-slate-600">
-                <li><a href="#live-queue" className="hover:text-blue-600">Live Department Telemetry</a></li>
                 <li><a href="#wait-estimator" className="hover:text-blue-600">Wait Time Estimator</a></li>
                 <li><a href="#anti-starvation" className="hover:text-blue-600">Anti-Starvation Sim</a></li>
                 <li><a href="#role-portals" className="hover:text-blue-600">Role Portals (Patient/Doc/Admin)</a></li>
@@ -143,17 +120,6 @@ export default function HomePage() {
               <span className="font-bold uppercase tracking-wider text-slate-900">Clinical System</span>
               <ul className="space-y-2 text-slate-600">
                 <li><a href="#departments" className="hover:text-blue-600">Department Directory</a></li>
-                <li><a href="#comparison" className="hover:text-blue-600">Empirical Benchmark Data</a></li>
-                <li><a href="#faq" className="hover:text-blue-600">Clinical Triage FAQ</a></li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setDemoModalOpen(true)}
-                    className="text-amber-700 hover:text-amber-900 font-semibold"
-                  >
-                    Demo Accounts
-                  </button>
-                </li>
               </ul>
             </div>
 
@@ -180,9 +146,9 @@ export default function HomePage() {
         </div>
       </footer>
 
-      {/* Floating Demo Launcher Button (Bottom Right) */}
-      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2">
-        {showBackToTop && (
+      {/* Floating Back to Top Button (Bottom Right) */}
+      {showBackToTop && (
+        <div className="fixed bottom-5 right-5 z-40">
           <button
             type="button"
             onClick={scrollToTop}
@@ -191,23 +157,8 @@ export default function HomePage() {
           >
             <ArrowUp className="h-4 w-4" />
           </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setDemoModalOpen(true)}
-          className="flex items-center gap-2 rounded-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2.5 text-xs shadow-lg shadow-amber-500/25 transition-all hover:scale-105 active:scale-95 border-2 border-amber-300"
-        >
-          <Sparkles className="h-4 w-4 text-slate-950" />
-          <span>Demo Logins ⚡</span>
-        </button>
-      </div>
-
-      {/* Evaluator / Demo Credentials Modal */}
-      <DemoCredentialsModal
-        isOpen={demoModalOpen}
-        onClose={() => setDemoModalOpen(false)}
-      />
+        </div>
+      )}
     </div>
   );
 }

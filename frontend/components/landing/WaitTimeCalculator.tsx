@@ -9,7 +9,6 @@ import {
   CheckCircle,
   AlertTriangle,
   ArrowRight,
-  TrendingDown,
   Info,
   Sparkles,
 } from "lucide-react";
@@ -128,33 +127,26 @@ export function WaitTimeCalculator({ selectedDeptName = "Cardiology" }: WaitTime
 
   // MediQueue formula calculation
   let estimatedWaitMin = 0;
-  let fifoWaitMin = 0;
 
   if (selectedPriority === 0) {
     // P0 STAT emergency: Immediate preemption / direct room allocation
     estimatedWaitMin = 1.5;
-    fifoWaitMin = Math.round(patientsAhead * dept.avgConsultationMin);
   } else if (selectedPriority === 1) {
     // P1 urgent: ahead of P2 and P3
     estimatedWaitMin = Math.round(
       ((Math.min(patientsAhead, 2) * dept.avgConsultationMin) / effectiveDoctors) * 1.05
     );
-    fifoWaitMin = Math.round((patientsAhead * dept.avgConsultationMin) / effectiveDoctors);
   } else if (selectedPriority === 2) {
     // P2 scheduled: priority boost +5, standard scheduling
     estimatedWaitMin = Math.round(
       ((patientsAhead * dept.avgConsultationMin) / effectiveDoctors) * 0.85
     );
-    fifoWaitMin = Math.round((patientsAhead * dept.avgConsultationMin) / effectiveDoctors);
   } else {
     // P3 routine: aging fairness applies
     estimatedWaitMin = Math.round(
       ((patientsAhead * dept.avgConsultationMin) / effectiveDoctors) * 1.1
     );
-    fifoWaitMin = Math.round((patientsAhead * dept.avgConsultationMin) / effectiveDoctors);
   }
-
-  const timeSaved = Math.max(0, fifoWaitMin - estimatedWaitMin);
 
   return (
     <section id="wait-estimator" className="py-20 bg-slate-50 border-b border-slate-200">
@@ -320,28 +312,6 @@ export function WaitTimeCalculator({ selectedDeptName = "Cardiology" }: WaitTime
               </p>
             </div>
 
-            {/* Savings vs Traditional FIFO */}
-            <div className="bg-white/10 rounded-xl p-4 border border-white/10 space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-blue-100">Traditional FIFO Wait:</span>
-                <span className="font-mono font-bold line-through text-red-200">
-                  ~{fifoWaitMin} mins
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-blue-100">MediQueue Smart Wait:</span>
-                <span className="font-mono font-bold text-emerald-300">
-                  ~{estimatedWaitMin} mins
-                </span>
-              </div>
-              <div className="pt-2 border-t border-white/15 flex items-center justify-between text-xs font-bold text-emerald-300">
-                <span className="flex items-center gap-1">
-                  <TrendingDown className="h-4 w-4" />
-                  Time Saved:
-                </span>
-                <span className="font-mono text-sm">~{timeSaved} mins faster</span>
-              </div>
-            </div>
 
             {/* Mathematical Engine Breakdown */}
             <div className="text-xs text-blue-100/90 space-y-1.5 pt-1">

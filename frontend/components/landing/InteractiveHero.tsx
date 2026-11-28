@@ -75,7 +75,7 @@ const PRESET_TOKENS: Record<string, TokenState> = {
 };
 
 interface InteractiveHeroProps {
-  onOpenDemoModal: () => void;
+  onOpenDemoModal?: () => void;
 }
 
 export function InteractiveHero({ onOpenDemoModal }: InteractiveHeroProps) {
@@ -182,15 +182,6 @@ export function InteractiveHero({ onOpenDemoModal }: InteractiveHeroProps) {
                 <span>Launch Clinical App</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
-
-              <button
-                type="button"
-                onClick={onOpenDemoModal}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-sm font-semibold text-amber-900 transition-all hover:bg-amber-100 hover:border-amber-400 active:scale-95 shadow-sm"
-              >
-                <Sparkles className="h-4 w-4 text-amber-600" />
-                <span>Quick Demo Accounts</span>
-              </button>
 
               <a
                 href="#wait-estimator"

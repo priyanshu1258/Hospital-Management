@@ -29,6 +29,7 @@ frontend/
 │   ├── queue/           # Queue-specific components
 │   ├── charts/          # Chart components
 │   ├── layout/          # Sidebar, Topbar, PageHeader
+│   ├── landing/         # Interactive home page simulators & widgets
 │   └── common/          # KpiCard, EmptyState, LoadingSkeleton
 ├── lib/
 │   ├── db/models/       # Mongoose models
@@ -41,6 +42,256 @@ frontend/
 ├── simulator/           # Python SimPy simulator
 └── tests/               # Vitest tests
 ```
+
+---
+
+## System Architecture & Key Flowcharts
+
+> [!NOTE]
+> For the comprehensive, publication-grade technical report with 15+ full flowcharts, state transitions, sequence diagrams, and mathematical proofs, see the dedicated document:  
+> **[SYSTEM_ARCHITECTURE_AND_FLOWCHARTS.md](SYSTEM_ARCHITECTURE_AND_FLOWCHARTS.md)**
+
+### 1. High-Level System Architecture
+
+MediQueue is engineered as a unified Next.js 16 App Router architecture with serverless API controllers and an asynchronous MongoDB data persistence layer:
+
+```mermaid
+flowchart TD
+    subgraph ClientLayer["1. Presentation Tier (Next.js 16 + React 19 + Tailwind v4)"]
+        Landing["Public Landing & Simulators\n(/, /login, /register)"]
+        PatientUI["Patient Portal\n(/patient/dashboard, /queue)"]
+        DoctorUI["Doctor Workstation\n(/doctor/dashboard, /consultation)"]
+        AdminUI["Admin Operations Console\n(/admin/dashboard, /analytics)"]
+    end
+
+    subgraph SecurityLayer["2. Gateway & Security Tier"]
+        MW["Route Guard Middleware\n(middleware.ts: Role Enforcement)"]
+        RateLimit["Rate Limiter\n(Upstash Redis / Memory Fallback)"]
+        ZodVal["Zod Schema Validator\n(XSS HTML Stripping & Boundary Checks)"]
+        AuthSys["NextAuth v5 Auth\n(Bcrypt Cost-12, 24h JWT)"]
+    end
+
+    subgraph ServiceLayer["3. Core Domain Services Tier (lib/services)"]
+        QE["Queue Engine\n(computeScore & aging fairness)"]
+        DA["Doctor Assigner\n(Atomic CAS pullNext)"]
+        WE["Wait Estimator\n(Parallel Capacity + 10% Buffer)"]
+        TS["Token Service\n(Atomic Daily Counter Sequences)"]
+        NSR["No-Show Reaper\n(5-Minute Inactivity Threshold)"]
+        REP["Report Service\n(Validation & Cloudinary Dispatch)"]
+        AUD["Audit Service\n(HIPAA/NABH Compliance Logger)"]
+    end
+
+    subgraph PersistenceLayer["4. Persistence & External Tier"]
+        DB_Mongo[("MongoDB Database\n(9 Indexed Mongoose Collections)")]
+        Cloudinary_Store[("Cloudinary Cloud Storage\n(Encrypted Lab PDFs & Scans)")]
+        SimPy_Runner["SimPy 4.1 Discrete Simulator\n(30-Replication Monte Carlo)"]
+    end
+
+    Landing --> MW
+    PatientUI --> MW
+    DoctorUI --> MW
+    AdminUI --> MW
+
+    MW --> AuthSys
+    MW --> RateLimit
+    RateLimit --> ZodVal
+
+    ZodVal --> QE
+    ZodVal --> DA
+    ZodVal --> WE
+    ZodVal --> TS
+    ZodVal --> REP
+    ZodVal --> AUD
+
+    QE --> NSR
+    QE --> DB_Mongo
+    DA --> DB_Mongo
+    WE --> DB_Mongo
+    TS --> DB_Mongo
+    AUD --> DB_Mongo
+    REP --> Cloudinary_Store
+    SimPy_Runner -.-> QE
+```
+
+### 2. End-to-End Patient Flowchart
+
+From physical arrival or online check-in to clinical examination, e-prescription, and discharge:
+
+```mermaid
+flowchart TD
+    A["Patient Arrival / Portal Access"] --> B{"Appointment or Walk-in?"}
+    B -- Walk-in --> C["Reception / Online Triage Desk"]
+    B -- Pre-Booked --> D["Verify Pre-Booked Appointment"]
+    
+    C --> E["Assign Clinical Triage Level:\nP0 (STAT), P1 (Urgent), P2 (Std), P3 (Routine)"]
+    D --> F["Assign P2 (Standard) with Appointment Edge (+5 pts)"]
+    
+    E --> G["Sequential Token Generation (e.g. CARD-104)"]
+    F --> G
+    
+    G --> H["Create QueueEntry in MongoDB (status: 'waiting')"]
+    H --> I["Real-Time Tracking on Patient Smartphone\n- Position ahead\n- Live wait countdown\n- Room & doctor assignment"]
+    
+    I --> J["Aging Accumulation (+2.05 pts/min)\nFairness engine prevents starvation"]
+    
+    J --> K["Doctor Calls Patient\n- PA announcement chime\n- SMS alert notification\n- Status becomes 'called'"]
+    
+    K --> L{"Patient Reports Within 5 Mins?"}
+    L -- No --> M["No-Show Reaper Triggers:\nToken marked 'no_show'\nDoctor immediately freed"]
+    L -- Yes --> N["Status becomes 'in_consult':\nPatient enters consultation chamber"]
+    
+    N --> O["Doctor Consultation:\nDiagnosis, multi-item prescriptions, lab requisitions"]
+    O --> P["Consultation Complete:\nQueue marked 'done', Doctor freed, Visit saved to EMR"]
+```
+
+### 3. Queue Dynamic Scoring & Anti-Starvation Flowchart
+
+```mermaid
+flowchart TD
+    Candidate["Patient Entry Evaluated at Timestamp t"] --> Attr["Extract Attributes:\n- priority (0..3)\n- enqueuedAt\n- type (walkin vs appointment)\n- estimatedServiceMin"]
+    
+    Attr --> Term1["1. Base Priority Term: 100 * (4 - priority)\nP0 = 400 | P1 = 300 | P2 = 200 | P3 = 100"]
+    Term1 --> Term2["2. Elapsed Aging Term: 2.05 * waitingMinutes\nGuarantees P3 overtakes P1 at 97.56 min"]
+    Term2 --> Term3["3. Appointment Edge: +5 pts if pre-booked"]
+    Term3 --> Term4["4. Duration Regularizer: -2 * (estServiceMin / 60)"]
+    
+    Term4 --> ScoreSum["Total Score = Base + Aging + ApptEdge - DurationPenalty"]
+    ScoreSum --> DispatchOrder["Sort Candidates DESC -> Highest Score Served First"]
+```
+
+### 4. Queue Token State Machine (FSM)
+
+```mermaid
+stateDiagram-v2
+    [*] --> waiting : Enqueued (/api/queue/join)
+    waiting --> called : Doctor calls patient (Atomic CAS pullNext)
+    waiting --> abandoned : Patient cancels / leaves
+    called --> in_consult : Patient enters room within 5m
+    called --> no_show : Inactivity timeout (>5m)
+    in_consult --> done : Doctor finalizes consultation & Rx
+    no_show --> [*] : Station freed
+    abandoned --> [*] : Token closed
+    done --> [*] : Visit recorded in EMR
+```
+
+### 5. Database Entity Relationship Diagram (ERD)
+
+```mermaid
+erDiagram
+    User ||--o| Patient : "authenticates as"
+    User ||--o| Doctor : "authenticates as"
+    Department ||--o{ Doctor : "employs"
+    Department ||--o{ QueueEntry : "manages"
+    Patient ||--o{ QueueEntry : "enqueues"
+    Patient ||--o{ Visit : "has clinical"
+    Doctor ||--o{ Visit : "conducts"
+    QueueEntry ||--o| Visit : "resolves into"
+    Patient ||--o{ Report : "owns"
+    Visit ||--o{ Report : "triggers"
+    User ||--o{ AuditLog : "initiates"
+
+    User {
+        ObjectId _id PK
+        string email UK
+        string passwordHash
+        string name
+        string role
+        Date createdAt
+    }
+
+    Patient {
+        ObjectId _id PK
+        ObjectId userId FK
+        string hospitalId UK
+        string name
+        string dob
+        string gender
+        string phone
+        string bloodGroup
+        string abhaRef
+    }
+
+    Doctor {
+        ObjectId _id PK
+        ObjectId userId FK
+        ObjectId departmentId FK
+        string specialization
+        string registrationNumber UK
+        string status
+        ObjectId currentQueueEntryId FK
+        int avgConsultationMin
+    }
+
+    Department {
+        ObjectId _id PK
+        string name
+        string code UK
+        int avgConsultationMin
+        string roomNumber
+        boolean isActive
+    }
+
+    QueueEntry {
+        ObjectId _id PK
+        ObjectId patientId FK
+        ObjectId departmentId FK
+        ObjectId assignedDoctorId FK
+        int tokenNumber
+        string tokenCode
+        int priority
+        string status
+        int version
+        Date enqueuedAt
+        Date calledAt
+        Date startedAt
+        Date completedAt
+    }
+
+    Visit {
+        ObjectId _id PK
+        ObjectId patientId FK
+        ObjectId doctorId FK
+        ObjectId departmentId FK
+        ObjectId queueEntryId FK
+        string chiefComplaint
+        string diagnosis
+        Array prescriptions
+        Array requestedTests
+        int durationMin
+        Date startedAt
+    }
+
+    Report {
+        ObjectId _id PK
+        ObjectId patientId FK
+        ObjectId doctorId FK
+        ObjectId visitId FK
+        string title
+        string reportType
+        string fileUrl
+        string cloudinaryId
+        Date uploadedAt
+    }
+
+    Counter {
+        ObjectId _id PK
+        string key UK
+        int seq
+    }
+
+    AuditLog {
+        ObjectId _id PK
+        ObjectId userId FK
+        string userRole
+        string action
+        string resource
+        string resourceId
+        string ipAddress
+        Date timestamp
+    }
+```
+
+---
 
 ## Setup
 1. Clone the repo

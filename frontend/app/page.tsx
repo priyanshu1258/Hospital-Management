@@ -5,8 +5,6 @@ import Link from "next/link";
 import { Navbar } from "@/components/landing/Navbar";
 import { InteractiveHero } from "@/components/landing/InteractiveHero";
 import { WaitTimeCalculator } from "@/components/landing/WaitTimeCalculator";
-import { AntiStarvationPlayground } from "@/components/landing/AntiStarvationPlayground";
-import { RolePlayground } from "@/components/landing/RolePlayground";
 import { DepartmentDirectory } from "@/components/landing/DepartmentDirectory";
 import { Activity, ArrowUp, Heart } from "lucide-react";
 
@@ -50,16 +48,10 @@ export default function HomePage() {
       {/* 3. Interactive Triage & Wait Time Calculator */}
       <WaitTimeCalculator selectedDeptName={selectedDeptName} />
 
-      {/* 4. Interactive Anti-Starvation & Dynamic Aging Simulator */}
-      <AntiStarvationPlayground />
-
-      {/* 5. Multi-Role Clinical Workflows Showcase (Patient, Doctor, Admin) */}
-      <RolePlayground />
-
-      {/* 6. Hospital Department Directory & Live Doctor Availability */}
+      {/* 4. Hospital Department Directory & Live Doctor Availability */}
       <DepartmentDirectory onSelectDepartment={handleSelectDepartment} />
 
-      {/* 7. Call to Action Banner */}
+      {/* 5. Call to Action Banner */}
       <section className="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-900 text-white py-16 px-4 sm:px-6 lg:px-8 text-center">
         <div className="mx-auto max-w-3xl space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1 text-xs font-semibold backdrop-blur-xs border border-white/20">
@@ -84,7 +76,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 8. Footer */}
+      {/* 6. Footer */}
       <footer className="border-t border-slate-200 bg-white py-12 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 text-xs">
@@ -110,8 +102,7 @@ export default function HomePage() {
               <span className="font-bold uppercase tracking-wider text-slate-900">Interactive Tools</span>
               <ul className="space-y-2 text-slate-600">
                 <li><a href="#wait-estimator" className="hover:text-blue-600">Wait Time Estimator</a></li>
-                <li><a href="#anti-starvation" className="hover:text-blue-600">Anti-Starvation Sim</a></li>
-                <li><a href="#role-portals" className="hover:text-blue-600">Role Portals (Patient/Doc/Admin)</a></li>
+                <li><a href="#departments" className="hover:text-blue-600">Department Directory</a></li>
               </ul>
             </div>
 

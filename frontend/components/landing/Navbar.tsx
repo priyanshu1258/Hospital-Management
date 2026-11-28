@@ -13,7 +13,6 @@ export function Navbar({ onOpenDemoModal }: NavbarProps) {
 
   const navLinks = [
     { label: "Wait Estimator", href: "#wait-estimator" },
-    { label: "Role Portals", href: "#role-portals" },
     { label: "Departments", href: "#departments" },
   ];
 
